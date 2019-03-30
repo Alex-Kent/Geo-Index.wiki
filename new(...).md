@@ -1,5 +1,3 @@
-# new( ... )
-
 `$index = Geo::Index->new()`;\
 Create a new empty index using default options: radius and circumferences are those of Earth, `levels` is set to 20 (~40 m index resolution).
 
