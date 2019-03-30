@@ -19,7 +19,7 @@
       [OneMeterInDegrees](OneMeterInDegrees(...))
     * **Metadata**\
       [GetConfiguration](GetConfiguration(%20))\
-      [GetStatistics](GetConfiguration(%20))
+      [GetStatistics](GetStatistics(%20))
 * [[Performance]]
 * [[Theory of operation]]
 * [[Bugs and deficiencies]]
