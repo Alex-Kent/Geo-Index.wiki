@@ -1,8 +1,8 @@
-# AUTHOR
-
 Alex Kent Hajnal    `akh@cpan.org`    [https://alephnull.net/software](https://alephnull.net/software)
 
-# COPYRIGHT
+---
+
+Geo::Index
 
 © 2019 Alexander Hajnal, All rights reserved
 
