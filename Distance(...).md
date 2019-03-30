@@ -11,8 +11,7 @@ Such errors typically start becoming significant at distances over 20 km.
 
 ---
 
-**`%point_1`** or **`@point_1`**, **`%point_2`** or **`@point_2`**
-
+**`%point_1`** or **`@point_1`**, **`%point_2`** or **`@point_2`**\
 The points to measure the distance between
 
 These can be either hashes containing at a minimum a `lat` and a `lon` value 
