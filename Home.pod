@@ -1,17 +1,22 @@
-=encoding utf8
+=head1 Geo::Index - Geographic indexer for Perl
 
-=head1 Geo::Index
+Geo::Index allows the creation of in-memory geographic indices of sets of 
+points.  Once an index has been created one can run fast searches against it.  
 
-Section: User Contributed Perl Documentation (3)
+Efficient searches can be performed using B<C<Search(...)>> to get all points 
+within a distance from a given point, B<C<SearchByBounds(...)>> to get all 
+points in an given area, B<C<Closest(...)>> to get the closest points to a 
+given point, and B<C<Farthest(...)>> to get the farthest points from a given 
+point.
 
-=head1 NAME
+Additional methods are provided to compute distances between arbitrary points 
+(E<nbsp>B<C<Distance(...)>>, B<C<DistanceFrom(...)>>, and B<C<DistanceTo(...)>>E<nbsp>)
+and to get the size in meters of one degree or the size in degrees of one meter
+at a given point (B<C<OneDegreeInMeters(...)>> and B<C<OneMeterInDegrees(...)>>, 
+respectively).
 
-Geo::Index - Geographic indexer
-
-
-=cut
-
-=head1 VERSION
+While by default computations are done for the Earth, other bodies can be used 
+by supplying appropriates radii and circumferences to B<C<new(...)>>.
 
 This document describes Geo::Index version 0.1.0
 
@@ -59,26 +64,10 @@ This document describes Geo::Index version 0.1.0
   $index->DistanceFrom( [ 90, 0 ] );
   my $m = $index->DistanceTo( $points[1] );
   printf("Pole to pole:      %i km\n", $m / 1000);
-  
-=head1 DESCRIPTION
 
-Geo::Index allows the creation of in-memory geographic indices of sets of 
-points.  Once an index has been created one can run fast searches against it.  
 
-Efficient searches can be performed using B<C<Search(...)>> to get all points 
-within a distance from a given point, B<C<SearchByBounds(...)>> to get all 
-points in an given area, B<C<Closest(...)>> to get the closest points to a 
-given point, and B<C<Farthest(...)>> to get the farthest points from a given 
-point.
 
-Additional methods are provided to compute distances between arbitrary points 
-(E<nbsp>B<C<Distance(...)>>, B<C<DistanceFrom(...)>>, and B<C<DistanceTo(...)>>E<nbsp>)
-and to get the size in meters of one degree or the size in degrees of one meter
-at a given point (B<C<OneDegreeInMeters(...)>> and B<C<OneMeterInDegrees(...)>>, 
-respectively).
 
-While by default computations are done for the Earth, other bodies can be used 
-by supplying appropriates radii and circumferences to B<C<new(...)>>.
 
 =head1 POINTS
 
