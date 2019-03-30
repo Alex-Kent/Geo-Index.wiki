@@ -1,25 +1,25 @@
 * [Overview](Home)
   * [[Methods]]
     * **Indexing**\
-      [[new(...)]]\
+      [new](new(...))\
       [[Points]]\
-      [[Index(...)]]\
-      [[IndexPoints(...)]]\
-      [[DeletePointIndex(...)]]
+      [Index](Index(...))\
+      [IndexPoints](IndexPoints(...))\
+      [DeletePointIndex](DeletePointIndex(...))
     * **Searching**\
-      [[Search(...)]]\
-      [[SearchByBounds(...)]]\
-      [[Closest(...)]]\
-      [[Farthest(...)]]
+      [Search](Search(...))\
+      [SearchByBounds](SearchByBounds(...))\
+      [Closest](Closest(...))\
+      [Farthest](Farthest(...))
     * **Distance and measurement**\
-      [[Distance(...)]]\
-      [[DistanceFrom(...)]]\
-      [[DistanceTo(...)]]\
-      [[OneDegreeInMeters(...)]]\
-      [[OneMeterInDegrees(...)]]
+      [Distance](Distance(...))\
+      [DistanceFrom](DistanceFrom(...))\
+      [DistanceTo](DistanceTo(...))\
+      [OneDegreeInMeters](OneDegreeInMeters(...))\
+      [OneMeterInDegrees](OneMeterInDegrees(...))
     * **Metadata**\
-      [[GetConfiguration( )]]\
-      [[GetStatistics( )]]
+      [GetConfiguration](GetConfiguration(%20))\
+      [GetStatistics](GetConfiguration(%20))
 * [[Performance]]
 * [[Theory of operation]]
 * [[Bugs and deficiencies]]
