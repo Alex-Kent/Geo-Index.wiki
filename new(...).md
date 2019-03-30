@@ -20,24 +20,27 @@ Optional list of points to populate the initial index
 
 Each point in the list is either a reference to a hash containing at a minimum 
 a `lat` and a `lon` value (both in degrees) or a reference to an array 
-giving the point.  See the [**POINTS**](Points) section for details.
+giving the point.  See the [POINTS](Points) section for details.
 
 **The `options` hash**
 
-When a Geo::Index object is created, one can specify various options to fine-tune
-its behavior.  The default values are suitable for a high-resolution index of Earth.
-* **`radius`**
+When a Geo::Index object is created, one can optionally specify various options to 
+fine-tune its behavior.  The default values are suitable for a high-resolution index 
+of Earth.
+
+* **`radius`**\
   Average planetary radius (in meters).  (default: 6371230)
   
   If a `radius` is specified but `polar_circumference` or `equatorial_circumference` 
   are not given then they will be calculated from the radius ( 2 \* pi \* radius )
-* **`polar_circumference`**
+
+* **`polar_circumference`**\
   Polar (meridional) circumference of the object the points lie on (in meters).  (default: 40007863)
 
-* **`equatorial_circumference`**
+* **`equatorial_circumference`**\
   Circumference at the equator of the object the points lie on (in meters).  (default: 40075017)
 
-* **`levels`**
+* **`levels`**\
   Depth of index.  (valid: >0, <30; default: 20)\
 Note that the `levels` parameter specefies the number of non-full-globe 
 levels to generate and NOT the deepest index level.  (Level -1, covering the 
@@ -73,7 +76,7 @@ points is about 440 MB, growing to about 540 MB with index use (about 100
 bytes per point); the former amount is included in the index memory usage shown 
 above.
 
-* **`function_type`**
+* **`function_type`**\
   Choose the type of low-level functions to use.
   (default: '`double`' if available, '`perl`' otherwise)
   
@@ -94,13 +97,13 @@ above.
   the minor errors introduced from loss of precision are drowned out by the errors 
   inherent in the haversine function that is used for distance calculations.
   
-  Geo::Index uses Inline::C to compile code.
+  Geo::Index uses [Inline::C](https://metacpan.org/pod/Inline::C) to compile code.
   
   If you are running in a server environment and want to use the accelerated C 
   functions but do not want Inline::C to be able to write files to your script's 
   working directory then there are two options available:
   
-  - **Pre-build the C code**
+  - **Pre-build the C code**\
     To do this log in to the server as yourself (or another user as appropriate) 
     then `cd` to the script's working directory.  Next, run the following command:
     
@@ -111,7 +114,7 @@ above.
     the `_Inline` subdirectory and its contents to suit your liking.  A simple 
     `chmod -w -R _Inline` might suffice.
   
-  - **Specify a build and library directory**
+  - **Specify a build and library directory**\
     If you want to use the compiled C functions but don't want the build to be done 
     in the current directory, you can specify an alternate build and library 
     directory here.  The example below creates `build` and `lib` directories along 
