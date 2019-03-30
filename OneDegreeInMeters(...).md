@@ -1,4 +1,4 @@
-`( $latitude_degrees, $longitude_degrees ) = $index->OneDegreeInMeters( $latitude_radians );`\
+`( $lat_deg, $lon_deg ) = $index->OneDegreeInMeters( $latitude_radians );`\
 Returns length in degrees of one meter (N/S and E/W) at given latitude
 
 Values are approximate.  The diameters are those for an oblate spheroid but 
