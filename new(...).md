@@ -12,6 +12,9 @@ Create a new empty index using specified options.
 Create a new index using specified options and populate it with the given points.
 The points in the array can be in either hash or array notation.
 
+**Important:** If you're running Geo::Index in a server environment see the notes 
+on using Inline::C at the bottom of this page.
+
 ---
 
 **The `@points` array**
