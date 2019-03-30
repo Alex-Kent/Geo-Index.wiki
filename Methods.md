@@ -66,10 +66,10 @@ Set an initial point to measure distances from
 Returns the distance in meters between the specified point and the one set 
 earlier with [`DistanceFrom(...)`](method_DistanceFrom).
 
-## [GetConfiguration( )](GetConfiguration( ))
+## [GetConfiguration( )](GetConfiguration())
 [`%configuation = $index->GetConfiguration( );`](GetConfiguration( ))\
 Returns the running configuration of the Geo::Index object.
 
-## [GetStatistics( )](GetStatistics( ))
+## [GetStatistics( )](GetStatistics())
 [`@stats = $index->GetStatistics( );`](GetStatistics( ))\
 Returns statistics regarding the Geo::Index object.
