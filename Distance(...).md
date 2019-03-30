@@ -17,3 +17,8 @@ The points to measure the distance between
 These can be either hashes containing at a minimum a `lat` and a `lon` value 
 (both in degrees) or arrays giving each point.  See the [POINTS](Points) section 
 for details.
+
+---
+
+This method is implemented as a call to [DistanceFrom(…)](DistanceFrom(...)) 
+immediately followed by a call to [DistanceTo(…)](DistanceTo(...)).
