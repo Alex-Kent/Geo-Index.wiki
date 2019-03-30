@@ -30,7 +30,7 @@ and is computed using a ruggedized version of the haversine formula.  This
 value is only generated when [`Search(...)`](Search(...)) is called with the `radius` 
 or `sort_results` option.  See also [`Distance(...)`](Distance(...)), [`DistanceFrom(...)`](DistanceFrom(...)), and [`DistanceTo(...)`](DistanceTo(...)).
 - `antipode_distance` - Distance (in meters) of point from search 
-point's antipode as determined by a previous call to [`Farthest(...)`](Farthest(...).
+point's antipode as determined by a previous call to [`Farthest(...)`](Farthest(...)).
 This distance is computed using a ruggedized version of the haversine formula.
 
 As a convenience, most methods allow points to be specified using a shorthand 
