@@ -1,0 +1,1964 @@
+=encoding utf8
+
+=head1 Geo::Index
+
+Section: User Contributed Perl Documentation (3)
+
+=head1 NAME
+
+Geo::Index - Geographic indexer
+
+
+=cut
+
+=head1 VERSION
+
+This document describes Geo::Index version 0.1.0
+
+=head1 SYNOPSIS
+
+  # Create and populate a geographic index
+  
+  use Geo::Index;
+  
+  my @points = (
+                 { lat =>   1.0, lon =>   2.0 },
+                 { lat => -90.0, lon =>   0.0, name => 'South Pole' },
+                 { lat =>  30.0, lon => -20.0, ele => 123.4 }
+               );
+  my $point = { lat=>10.0, lon=>20.0 };
+  
+  my $index = Geo::Index->new();
+  $index->IndexPoints( \@points );
+  $index->Index( $point );
+  $index->Index( [ 30, 40 ] );
+  
+  
+  # Search index
+  
+  my %search_options = ( sort_results => 1, radius=>5_000_000 );
+  my $results = $index->Search( [ -80, 20 ], \%search_options );
+  print "$$results[0]{name}\n";  # Prints 'South Pole'
+  
+  # Get all points in the southern hemisphere
+  my $results = $index->SearchByBounds( [ -180, -90, 180, 0 ] );
+  print "$$results[0]{name}\n";  # Also prints 'South Pole'
+  
+  my ($closest) = $index->Closest( [ -80, 20 ] );
+  print "$$closest{name}\n";     # Also prints 'South Pole'
+  
+  my ($farthest) = $index->Farthest( [ 90, 0 ] );
+  print "$$farthest{name}\n";    # Also prints 'South Pole'
+  
+  
+  # Compute distance in meters between two points (using haversine formula)
+  
+  my $m = $index->Distance( { lat=>51.507222, lon=>-0.1275 }, [ -6.2, 106.816667 ] );
+  printf("London to Jakarta: %i km\n", $m / 1000);
+  
+  $index->DistanceFrom( [ 90, 0 ] );
+  my $m = $index->DistanceTo( $points[1] );
+  printf("Pole to pole:      %i km\n", $m / 1000);
+  
+=head1 DESCRIPTION
+
+Geo::Index allows the creation of in-memory geographic indices of sets of 
+points.  Once an index has been created one can run fast searches against it.  
+
+Efficient searches can be performed using B<C<Search(...)>> to get all points 
+within a distance from a given point, B<C<SearchByBounds(...)>> to get all 
+points in an given area, B<C<Closest(...)>> to get the closest points to a 
+given point, and B<C<Farthest(...)>> to get the farthest points from a given 
+point.
+
+Additional methods are provided to compute distances between arbitrary points 
+(E<nbsp>B<C<Distance(...)>>, B<C<DistanceFrom(...)>>, and B<C<DistanceTo(...)>>E<nbsp>)
+and to get the size in meters of one degree or the size in degrees of one meter
+at a given point (B<C<OneDegreeInMeters(...)>> and B<C<OneMeterInDegrees(...)>>, 
+respectively).
+
+While by default computations are done for the Earth, other bodies can be used 
+by supplying appropriates radii and circumferences to B<C<new(...)>>.
+
+=head1 POINTS
+
+Geo::Index works with points on a spherical body.  Points are hash references 
+containing, at a minimum, C<lat> and C<lon> entries which give the point's 
+position in degrees.  Additional hash entries can be present and will be both 
+ignored and preserved.  The C<Index(...)>, C<IndexPoints(...)>,  
+C<Search(...)>, C<Closest(...)>, C<Farthest(...)>, 
+C<Distance(...)>, C<DistanceFrom(...)>, and C<DistanceTo(...)> 
+methods add additional entries in point hashes.
+
+The hash entries used by Geo::Gpx are shown below.  Apart from C<lat> and C<lon> 
+these values are created by Geo::Gpx.  Unless noted, these values may be read but 
+should not be set, altered, or deleted.
+
+=over
+
+=item *
+C<lat> - Point's latitude in degrees [ -90 .. 90 ]
+
+=item *
+C<lon> - Point longitude in degrees [ -180 .. 180 )
+
+These two values may be changed but the altered point should then be re-indexed 
+using C<Index(...)> before further searches are run.
+
+=item *
+C<data> - The optional user data supplied when a point was created 
+using the array shorthand.  This contents of this field may be freely modified 
+by the user.  See C<Index(...)> and C<IndexPoints(...)>, below.
+
+=item *
+C<lat_rad> - The point's latitude in radians [ -pi/2 .. pi/2 ]
+
+=item *
+C<lon_rad> - The point's longitude in radians [ -pi .. pi )
+
+=item *
+C<circumference> - Circumference (in meters) of the circle of latitude 
+that the point falls on.  This is computed from the body's equatorial 
+circumference assuming a spherical (not an oblate) body.
+
+=item *
+C<search_result_distance> - Distance (in meters) of point from search 
+point of previous search.  The distance computation assumes a spherical body 
+and is computed using a ruggedized version of the haversine formula.  This 
+value is only generated when C<Search(...)> is called with the C<radius> 
+or C<sort_results> option.  See also C<Distance(...)>, C<DistanceFrom(...)>, 
+and C<DistanceTo(...)>.
+
+=item *
+C<antipode_distance> - Distance (in meters) of point from search 
+point's antipode as determined by a previous call to C<Farthest(...)>.
+This distance is computed using a ruggedized version of the haversine formula.
+
+=back
+
+As a convenience, most methods allow points to be specified using a shorthand 
+notation S<C<[ I<lat>, I<lon> ]>> or S<C<[ I<lat>, I<lon>, I<data> ]>>.  Points 
+given in this notation will be converted to hash-based points.  If a point 
+created using this notation is returned as a search result it will be as a 
+reference to the hash constructed by Geo::Index and not as a reference to the 
+original array.  To access the data field of a point created using the shorthand 
+notation use C<$$point{'data'}> where C<$point> is a search result point.
+
+
+=head1 METHODS
+
+
+=cut
+
+=head2 Geo::Index-E<gt>new( ... )
+
+=over
+
+C<$index = Geo::Index-E<gt>new()>;
+
+=over
+
+Create a new empty index using default options: radius and circumferences are those of Earth, C<levels> is set to 20 (~40E<nbsp>m index resolution).
+
+=back
+
+C<$index = Geo::Index-E<gt>new( \@points );>
+
+=over
+
+Create a new index using default options and populate it with the given points.
+
+The points in the array can be in either hash or array notation.
+
+=back
+
+C<$index = Geo::Index-E<gt>new( \%options );>
+
+=over
+
+Create a new empty index using specified options.
+
+=back
+
+C<$index = Geo::Index-E<gt>new( \@points, \%options );>
+
+=over
+
+Create a new index using specified options and populate it with the given points.
+
+The points in the array can be in either hash or array notation.
+
+=back
+
+B<The options hash:>
+
+When a Geo::Index object is created, one can specify various options to fine-tune
+its behavior.  The default values are suitable for a high-resolution index of Earth.
+
+=over
+
+B<C<radius>>
+
+=over
+
+Average planetary radius (in meters).  S<(default: 6371230)>
+
+If a C<radius> is specified but C<polar_circumference> or C<equatorial_circumference> 
+are not given then they will be calculated from the radius ( 2 * pi * radius )
+
+=back
+
+B<C<polar_circumference>>
+
+=over
+
+Polar (meridional) circumference of the object the points lie on (in meters).  S<(default: 40007863)>
+
+=back
+
+B<C<equatorial_circumference>>
+
+=over
+
+Circumference at the equator of the object the points lie on (in meters).  S<(default: 40075017)>
+
+=back
+
+B<C<levels>>
+
+=over
+
+Depth of index.  S<(valid: E<gt>0, E<lt>30; default: 20)>
+
+Note that the C<levels> parameter specefies the number of non-full-globe index 
+levels to generate and NOT the deepest index level.  (Level -1, covering the 
+entire globe, is always generated)  For example, setting C<levels> to 20 
+generates indices at levels 0 through 19 (plus level -1).
+
+A summary of typical tile levels is shown below.  To choose a value for the 
+C<levels> option using the table add 1 to the 'Level' shown for the desired 
+maximum level of detail.  The 'Grid' column shows the north-south size of each 
+tile in meters at a each level.  The 'Size' column shows the initial amount of 
+RAM needed for an indexed set of S<1E<nbsp>million> random points using numeric 
+keys on a 64-bit system when that level is the most detailed one (sizes may grow 
+moderately once searches are run).
+
+ Level    Grid      Size              Level   Grid     Size  
+ -----  ---------  ---------------    -----  -------  -------
+  -1    ~40000 km  (entire planet)     12      ~5 km  ~2.4 GB
+   0    ~20000 km                      13    ~2.5 km  ~2.7 GB
+   1    ~10000 km  ~1.0 GB             14    ~1.2 km  ~3.1 GB
+   2     ~5000 km  ~1.0 GB             15    ~600 m   ~3.3 GB
+   3     ~2500 km  ~1.1 GB             16    ~300 m   ~3.6 GB
+   4     ~1250 km  ~1.2 GB             17    ~150 m   ~3.8 GB
+   5      ~625 km  ~1.3 GB             18     ~75 m   ~4.1 GB
+   6      ~315 km  ~1.4 GB             19     ~40 m   ~4.4 GB
+   7      ~155 km  ~1.5 GB             20     ~20 m   ~4.6 GB
+   8       ~80 km  ~1.6 GB             21     ~10 m   ~4.9 GB
+   9       ~40 km  ~1.7 GB             22      ~5 m   ~5.1 GB
+  10       ~20 km  ~1.9 GB             23      ~2 m   ~5.4 GB
+  11       ~10 km  ~2.1 GB             24      ~1 m   ~5.6 GB
+
+For reference, the memory usage of the array of S<1 million> random, unindexed 
+points is about S<440 MB>, growing to about S<540 MB> with index use (about 100 
+bytes per point); the former amount is included in the index memory usage shown 
+above.
+
+=back
+
+B<C<function_type>>
+
+=over
+
+Choose the type of low-level functions to use.
+S<(default: 'C<double>' if available, 'C<perl>' otherwise)>
+
+Geo::Index will attempt to use compiled C code to speed up certain calculations.  
+If the compilation fails then equivalent (but slower) Perl code will be used.
+
+This option can be used to explictly request the type of code to use.  When set 
+to 'C<float>' then compiled C code using single-precision floating point will 
+be requested.  When set to 'C<double>' then compiled C code using double-precision 
+floating point will be requested.  When set to 'C<perl>' then Perl code will be 
+used.  If compilation failed then Perl code will be used regardless of what was 
+requested.
+
+Perl natively uses double-precision floating point.  On modern hardware 
+double-precision is slightly faster than single-precision.  On certain platforms, 
+however, it may be preferable to use single-precision instead of double-precision 
+floating point.  When needed, using single-precision should not be an issue since 
+the minor errors introduced from loss of precision are drowned out by the errors 
+inherent in the haversine function that is used for distance calculations.
+
+Geo::Index uses Inline::C to compile code.
+
+If you are running in a server environment and want to use the accelerated C 
+functions but do not want Inline::C to be able to write files to your script's 
+working directory then there are two options available:
+
+=over
+
+=item * B<Pre-build the C code>
+
+To do this log in to the server as yourself (or another user as appropriate) 
+then C<cd> to the script's working directory.  Next, run the following command:
+
+ perl -e "use Geo::Index;"
+
+The C code should automatically be compiled and stored in the C<_Inline> 
+subdirectory.  Once this has been done, change permissions and/or ownership of 
+the C<_Inline> subdirectory and its contents to suit your liking.  A simple 
+S<C<chmod -w -R _Inline>> might suffice.
+
+=item * B<Specify a build and library directory>
+
+If you want to use the compiled C functions but don't want the build to be done 
+in the current directory, you can specify an alternate build and library 
+directory here.  The example below creates C<build> and C<lib> directories along 
+with a C<config> file in C</tmp/>.  For your own scripts, change C</tmp> as 
+appropriate for your environment.  The following should appear near the top of 
+your script:
+
+    # Specify the build and library directory
+    use Inline(Config => DIRECTORY => '/tmp');
+    
+    # Load the module
+    use Geo::Index;
+
+An example of doing this can be found in C<examples/inline_c_directory.pl>
+
+B<Important: >The specified directory must exist and be writable before the script 
+is run.
+
+B<Important: >The lines MUST appear in the order shown.
+
+
+=back
+
+=back
+
+=back
+
+=back
+
+
+=cut
+
+=head2 IndexPoints( ... )
+
+=over
+
+C<$index-E<gt>IndexPoints( \@points );>
+
+Add points in list to the index
+
+If a point is added that already exists in the index and its position has 
+changed then the exisiting index entry will be deleted and the point will be 
+indexed again.  If its position has not changed then no action will be taken.
+
+B<C<@points>>
+
+=over
+
+The points to add to the index
+
+Each point in the list is either a reference to a hash containing at a minimum 
+a C<lat> and a C<lon> value (both in degrees) or a reference to an array 
+giving the point.  See the B<POINTS> section above for details.
+
+=back
+
+=back
+
+
+=cut
+
+=head2 Index( ... )
+
+=over
+
+C<$index-E<gt>Index( \%point );>
+
+C<$index-E<gt>Index( \@point );>
+
+Add a single point to the index
+
+If the point being added already exists in the index and its position has 
+changed then the exisiting index entry will be deleted and the point will be 
+indexed again.  If its position has not changed then no action will be taken.
+
+B<C<%point>> or B<C<@point>>
+
+=over
+
+The point to add to the index
+
+This can be either a hash containing at a minimum a C<lat> and a C<lon> value 
+(both in degrees) or an array giving the point.  See the B<POINTS> section above 
+for details.
+
+=back
+
+=back
+
+
+=cut
+
+=head2 DeletePointIndex( ... )
+
+=over
+
+C<$index-E<gt>DeletePointIndex( \%point );>
+
+Delete specified point from index
+
+This method will remove the point from the index but will not destroy the 
+actual point.
+
+B<C<%point>>
+
+=over
+
+The point to delete.
+
+Note that this must be a reference to the actual point to delete and not to a 
+copy of it.  Simply specifying a point's location as a new point hash will not 
+work.
+
+=back
+
+=back
+
+
+=cut
+
+=head2 Search( ... )
+
+=over
+
+C<@results     = $index-E<gt>Search( \%point, \%options );>
+
+C<$results_ref = $index-E<gt>Search( \%point, \%options );>
+
+Search index for points near a given point
+
+B<C<%point>>
+
+=over
+
+The point to search near
+
+This is either a reference to a hash containing at a minimum a C<lat> and a 
+C<lon> value (both in degrees) or a reference to an array giving the point.  
+See the B<POINTS> section above for details.
+
+=back
+
+B<C<%options>>
+
+=over
+
+The parameters for the search (all are optional):
+
+Note that except for C<radius>, none of the below options have any effect when 
+C<quick_results> is specified.
+
+B<C<radius>>
+
+=over
+
+Only return results within this distance (in meters) from search point.
+
+If no C<radius> is specified or the C<radius> is set to C<Geo::Index::ALL> then 
+all points in the index will be returned.
+
+When C<quick_results> is specified then all points within the specified 
+radius will be returned (additional points outside the radius may also 
+be returned).
+
+=back
+
+B<C<sort_results>>
+
+=over
+
+Sort results by distance from search point before filtering and returning them.
+
+=back
+
+B<C<max_results>>
+
+=over
+
+Return at most this many results.
+
+Unless sorting is also requested these are not guarenteed to be the closest 
+results to the search point.
+
+=back
+
+B<C<pre_condition>>
+
+=over
+
+Reference to additional user-supplied code to determine whether each point 
+should be included in the results.
+
+This code is run before the distance from the search point to the result point 
+has been calculated.
+
+See below for syntax.
+
+=back
+
+B<C<post_condition>>
+
+=over
+
+Reference to additional user-supplied code to determine whether each point 
+should be included in the results.
+
+This code is run after the distance from the search point to the result point 
+has been calculated.
+
+See below for syntax.
+
+=back
+
+B<C<user_data>>
+
+=over
+
+Arbitrary user-supplied data that is passed to the condition functions.
+
+This can be used to allow the function access to additional data structures.
+
+See below for syntax,
+
+=back
+
+B<C<quick_results>>
+
+=over
+
+Return the raw preliminary results.  (no result filtering is done)
+
+Normally when a search is performed the raw results have their distances 
+computed and are filtered against the search radius and the condition functions.  
+This process can be very slow when there are large numbers of points in a result 
+set.  Specifying this option skips those steps and can make searches several 
+orders of magnitude faster.
+
+When this option is active then instead of returning a list of points the 
+C<Search(...)> method will return a list of lists of points (some of which 
+may be C<undef>).  If a C<radius> was specified then the results returned will 
+contain all the points within that radius.  Additional points outside of the 
+search radius will likely be returned as well.
+
+When iterating over the arrays be sure to check whether a list element is C<undef> 
+before trying to deference it.
+
+An example of returned quick results (in scalar context); POINTs are references 
+to different points:
+
+C<[ [ POINT, POINT, POINT ], [ POINT, POINT ], undef, [ POINT, POINT ] ]>
+
+To be clear, when this option is active rough radius limiting is done but there 
+is no filtering done, no distances are computed, and no sorting is performed.
+
+See the B<PERFORMANCE> section below for a discussion of this option and when 
+to S<use it>.
+
+=back
+
+B<C<tile_adjust>>
+
+=over
+
+Manual adjustment for tile size (signed integer, default is C<0>)
+                 
+Values C<E<lt> 0> use smaller tiles, values C<E<gt> 0> use larger tiles.  Each 
+increment of C<1> doubles or halves the tile size used.  For example, set to 
+C<-1> to use tiles half the normal size in each direction.
+
+This option can be a bit counter-intuitive.  Although using smaller tiles will 
+result in fewer points that need to be checked or returned it will also lead to
+a larger number of tiles that need to be processed.  This can slow things down 
+under some circumstances.  Similarly using larger tiles results in more points 
+spread over fewer tiles.   What adjustment (if any) will result in the highest 
+performance is highly dependant on both the search radius and on the number and 
+distribution of the indexed points.  If you adjust this value be sure to 
+benchmark your application using a real dataset and the parameters (both typical 
+and worst-case) that you expect to use.
+
+=back
+
+=back
+
+B<Return value>
+
+=over
+
+In list context the return value is a list of references to the points found or 
+an empty array if none were found.
+
+In scalar context the return value is a reference to the aforementioned list or 
+C<undef> if no results were found.
+
+If either the C<sort_results> or C<radius> options were specified in the 
+search options then for each point in the results the distance in meters from 
+it to the search point will be stored in the C<search_result_distance> entry 
+in the result point's hash.  It can be retreived using e.g. 
+S<C<$meters = $$point{search_result_distance};>>
+
+See above section for the results returned when the C<quick_results> option is 
+active.
+
+=back
+
+B<Using user-supplied condition functions>
+
+=over
+
+If present, these functions are called for each potential search result.  They 
+should be idempotent* and could potentially be called multiple times for a given 
+point.  The code should return TRUE (e.g. C<1>) if a potential point should be 
+included in the results or FALSE (e.g. C<0> or C<undef>) if the point should 
+be excluded.  The C<pre_condition> function runs before the distance to the 
+result point has been calculated and the C<post_condition> function runs after 
+it has been calculated.
+
+* Functions can set outside values provided they do not affect any values 
+used internally by C<Seach(...)> and so long as these outside values have 
+no effect on the condition's outcome.  Such behavior is, of course, frowned upon.
+
+The parameters to the condition function are, in order:
+
+=over
+
+B<C<$_result_point>>
+
+=over
+
+Reference to the potential search result being checked
+
+=back
+
+B<C<$_search_point>>
+
+=over
+
+Reference to the point at the center of the search
+
+For C<SearchByBounds(...)> this is instead the bounding box:
+S<C<[ I<west>, I<south>, I<east>, I<north> ]>>
+
+=back
+
+B<C<$user_data>>
+
+=over
+
+Arbitrary user-supplied data
+
+=back
+
+=back
+
+For example, the options set in the following code allows all points in the 
+results except for the one named 'S<Point Nada>':
+
+ $options{pre_condition} = 
+     sub {
+           my ( $_result_point, $_search_point, $user_data ) = @_;
+           if ( $$_result_point{name} eq $user_data ) {
+             return 0;  # Exclude result
+           }
+           return 1;    # Point is a valid search result
+         };
+ $options{user_data} = "Point Nada";
+
+To exclude the search point from the search results use:
+
+ $options{post_condition} = 
+     sub {
+           my ( $_result_point, $_search_point, $user_data ) = @_;
+           return ( $_result_point != $_search_point );
+         };
+
+or more concisely
+
+ $options{post_condition} = sub { return $_[0] != $_[1]; };
+
+In general, C<post_condition> functions should be preferred since the overhead 
+of the Perl function call is typically larger than that of the distance 
+calculation.  By checking the distance first, running the C<post_condition> 
+function might not be neccesary.
+
+=back
+
+=back
+
+
+=cut
+
+=head2 SearchByBounds( ... )
+
+=over
+
+C<@results     = $index-E<gt>SearchByBounds( \@bounds, \%options );>
+
+C<@results     = $index-E<gt>SearchByBounds( \%bounds, \%options );>
+
+C<$results_ref = $index-E<gt>SearchByBounds( \@bounds, \%options );>
+
+C<$results_ref = $index-E<gt>SearchByBounds( \%bounds, \%options );>
+
+Search index for points within a given bounding box
+
+The points returned are those that lie between the specified latitudes and 
+longitudes.  The four corners form a rectangle only when using certain map 
+projections such as equirectangular or mercator (including pseudo-mercator 
+a.k.a. web mercator as used by slippy maps).  If you are using a projection 
+that does not have horizontal lines of latitude and vertical lines of longitude 
+and you want the results to lie within and/or fill a rectangle on your map then 
+your code will need to perform the appropriate bounds adjustment and point 
+filtering itself.
+
+B<C<@bounds>> or B<C<%bounds>>
+
+=over
+
+The search boundaries
+
+This can be specified either as a list or a hash.  Any of the following are 
+acceptable:
+
+=over
+
+C<( I<w_val>, I<s_val>, I<e_val>, I<n_val> )>
+
+C<( 'south' =E<gt> I<s_val>, 'north' =E<gt> I<n_val>, 'west' =E<gt> I<w_val>, 'east' =E<gt> I<e_val> )>
+
+C<( 's' =E<gt> I<s_val>, 'n' =E<gt> I<n_val>, 'w' =E<gt> I<w_val>, 'e' =E<gt> I<e_val> )>
+
+C<( 'S' =E<gt> I<s_val>, 'N' =E<gt> I<n_val>, 'W' =E<gt> I<w_val>, 'E' =E<gt> I<e_val> )>
+
+=back
+
+C<I<s_val>> and C<I<n_val>> are the south and north latitudes of the bounding 
+box and C<I<w_val>> and C<I<e_val>> are its west and east longitudes (all values 
+are in degrees).  For the list form the order matches that used by PostGIS, 
+shapefiles, and GeoJSON but be aware that the order of the fields is not 
+standardized.
+
+=back
+
+B<C<%options>>
+
+=over
+
+The parameters for the search (all are optional):
+
+Note that none of the below options have any effect when C<quick_results> is 
+specified.
+
+=over
+
+B<C<max_results>>
+
+=over
+
+Return at most this many results.
+
+=back
+
+B<C<condition>>
+
+=over
+
+Reference to additional user-supplied code to determine whether each point 
+should be included in the results.
+
+Note that unlike with the other search methods there is only a single condition 
+function.  Instead of the C<$_search_point>, the second parameter to the 
+condition function is a reference to the bounding box in list form (as described 
+above for C<@bounds>).  Lastly, since "distance from search point" makes no 
+sense in the context of a bounding box, none is provided to the function.
+
+See B<Using user-supplied condition functions> above for syntax.
+
+=back
+
+B<C<user_data>>
+
+=over
+
+Arbitrary user-supplied data that is passed to the condition function.
+
+This can be used to allow the function access to additional data structures.
+
+See B<Using user-supplied condition functions> above for syntax.
+
+=back
+
+B<C<quick_results>>
+
+=over
+
+Return the raw preliminary results.  (no result filtering is done)
+
+Normally when a search is performed the raw results are filtered to ensure that 
+they lie within the bounds and the condition function is applied to each result 
+point.  This process can be slow when there are large numbers of points in a 
+result set.  Specifying this option skips those steps and can make searches 
+faster.
+
+When this option is active then instead of returning a list of points the 
+C<SearchByBounds(...)> method will return a list of lists of points (some 
+of which may be C<undef>).  The results are guaranteed to contain all points 
+within the requested bounds but additional points outside of the requested 
+bounds will likely be returned as well.
+
+When iterating over the arrays be sure to check whether a list element is C<undef> 
+before trying to deference it.
+
+An example of returned quick results (in scalar context); POINTs are references 
+to different points:
+
+C<[ [ POINT, POINT, POINT ], [ POINT, POINT ], undef, [ POINT, POINT ] ]>
+
+To be clear, when this option is active rough bounds limiting is done but there 
+is no filtering done and no bound checks are actually performed.
+
+See the B<PERFORMANCE> section below for a discussion of this option and when 
+to S<use it>.
+
+=back
+
+
+B<C<tile_adjust>>
+
+=over
+
+Manual adjustment for tile size (signed integer, default is C<0>)
+
+Values C<E<lt> 0> use smaller tiles, values C<E<gt> 0> use larger tiles.  Each
+increment of C<1> doubles or halves the tile size used.  For example, set to
+C<-1> to use tiles half the normal size in each direction.
+
+This option can be a bit counter-intuitive.  Although using smaller tiles will
+result in fewer points that need to be checked or returned it will also lead to
+a larger number of tiles that need to be processed.  This can slow things down
+under some circumstances.  Similarly using larger tiles results in more points
+spread over fewer tiles.   What adjustment (if any) will result in the highest 
+performance is highly dependant on both the search radius and on the number and 
+distribution of the indexed points.  If you adjust this value be sure to 
+benchmark your application using a real dataset and the parameters (both typical 
+and worst-case) that you expect to use.
+
+=back
+
+=back
+
+B<Return value>
+
+=over
+
+In list context the return value is a list of references to the points found or 
+an empty array if none were found.
+
+In scalar context the return value is a reference to the aforementioned list or 
+C<undef> if no results were found.
+
+See above section for the results returned when the C<quick_results> option is 
+active.
+
+=back
+
+=back
+
+=back
+
+
+=cut
+
+=head2 Closest( ... )
+
+=over
+
+C<@results     = $index-E<gt>Closest( \%point, $number_of_points_desired, \%options );>
+
+C<$results_ref = $index-E<gt>Closest( \%point, $number_of_points_desired, \%options );>
+
+Find the point or points closest to a given point
+
+Note that if you want to find the closest points within a given radius it may be 
+faster to use C<Search(...)> instead.  See the B<PERFORMANCE> section for 
+more details.
+
+B<C<%point>>
+
+=over
+
+The point to search near
+
+This is either a reference to a hash containing at a minimum a C<lat> and a 
+C<lon> value (both in degrees) or a reference to an array giving the point.  
+See the B<POINTS> section above for details.
+
+=back
+
+B<C<$number_of_points_desired>>
+
+=over
+
+The number of points that should be returned.
+
+Set to C<0> to not restrict the number of points returned or set it S<E<gt> C<0>> 
+to set the maximum number of points to return.
+
+If omitted then this will default to C<1>.
+
+=back
+
+B<C<%options>>
+
+=over
+
+The parameters for the search (all are optional):
+
+B<C<radius>>
+
+=over
+
+Only return results within this distance (in meters) from search point.
+
+If no C<radius> is specified or the C<radius> is set to C<Geo::Index::ALL> then 
+all points in the index may potentially be returned.
+
+=back
+
+B<C<sort_results>>
+
+=over
+
+Sort results by distance from point
+
+By default points returned are sorted by distance.  Set this to C<0> to not 
+sort the returned points.
+
+Although sorting is not mandatory, performing it is strongly recommended since 
+otherwise the set of points returned are not guaranteed to be the closest.
+
+=back
+
+B<C<pre_condition>>
+
+=over
+
+Reference to additional user-supplied code to determine whether each point 
+should be included in the results.
+
+This code is run before the distance from the search point to the result point 
+has been calculated.
+
+See B<Using user-supplied condition functions> above for syntax.
+
+=back
+
+B<C<post_condition>>
+
+=over
+
+Reference to additional user-supplied code to determine whether each point 
+should be included in the results.
+
+This code is run after the distance from the search point to the result point 
+has been calculated.
+
+By default, a C<post_condition> function that filters out the search point 
+is used.  To remove this default function either specify a new one or set 
+C<post_condition> to "C<NONE>".
+
+See B<Using user-supplied condition functions> above for syntax.
+
+=back
+
+B<C<user_data>>
+
+=over
+
+Arbitrary user-supplied data that is passed to the condition functions.
+
+This can be used to allow the function access to additional data structures.
+
+See B<Using user-supplied condition functions> above for syntax.
+
+=back
+
+=back
+
+B<Return value>
+
+=over
+
+In list context the return value is a list of references to the points found or 
+an empty array if none were found.
+
+In scalar context the return value is a reference to the aforementioned list or 
+C<undef> if no results were found.
+
+For each point in the results the distance in meters from it to the search point 
+will be stored in the C<search_result_distance> entry in the result point's 
+hash.  It can be retreived using e.g. S<C<$meters = $$point{search_result_distance};>>
+
+=back
+
+=back
+
+
+=cut
+
+=head2 Farthest( ... )
+
+=over
+
+C<@results     = $index-E<gt>Farthest( \%point, $number_of_points_desired, \%options );>
+
+C<$results_ref = $index-E<gt>Farthest( \%point, $number_of_points_desired, \%options );>
+
+Find the point or points farthest from a given point
+
+In other words, find the points closest to a given point's antipode.
+
+B<C<%point>>
+
+=over
+
+The point to search relative to
+
+This is either a reference to a hash containing at a minimum a C<lat> and a 
+C<lon> value (both in degrees) or a reference to an array giving the point.  
+See the B<POINTS> section above for details.
+
+=back
+
+B<C<$number_of_points_desired>>
+
+=over
+
+The number of points that should be returned.
+
+Set to C<0> to not restrict the number of points returned or set it S<E<gt>C<0>> 
+to set the maximum number of points to return.
+
+If omitted then this will default to C<1>.
+
+=back
+
+B<C<%options>>
+
+=over
+
+The parameters for the search (all are optional):
+
+B<C<radius>>
+
+=over
+
+Only return results within this distance (in meters) from search point.
+
+If no C<radius> is specified or the C<radius> is set to C<Geo::Index::ALL> then 
+all points in the index may potentially be returned.
+
+=back
+
+B<C<sort_results>>
+
+=over
+
+Sort results by distance from point
+
+By default points returned are sorted by distance.  Set this to C<0> to not 
+sort the returned points.
+
+Although sorting is not mandatory, performing it is strongly recommended since 
+otherwise the set of points returned are not guaranteed to be the farthest.
+
+=back
+
+B<C<pre_condition>>
+
+=over
+
+Reference to additional user-supplied code to determine whether each point 
+should be included in the results.
+
+This code is run before the distance from the search point to the result point 
+has been calculated.
+
+See B<Using user-supplied condition functions> above for syntax.
+
+=back
+
+B<C<post_condition>>
+
+=over
+
+Reference to additional user-supplied code to determine whether each point 
+should be included in the results.
+
+This code is run after the distance from the search point to the result point 
+has been calculated.
+
+By default, a C<post_condition> function that filters out the search point is 
+used.  To remove this default function either specify a new one, set a value for 
+C<user_data>, or set C<post_condition> to "C<NONE>".
+
+See B<Using user-supplied condition functions> above for syntax.
+
+=back
+
+B<C<user_data>>
+
+=over
+
+Arbitrary user-supplied data that is passed to the condition functions.
+
+This can be used to allow the function access to additional data structures.
+
+If the default C<post_condition> is active and no C<user_data> value has been 
+provided by the caller then this is set to the actual (non-antipodal) search 
+point.
+
+See B<Using user-supplied condition functions> above for syntax.
+
+=back
+
+=back
+
+B<Return value>
+
+=over
+
+In list context the return value is a list of references to the points found or 
+an empty array if none were found.
+
+In scalar context the return value is a reference to the aforementioned list or 
+C<undef> if no results were found.
+
+For each point in the results the distance in meters from it to the search point 
+will be stored in the C<search_result_distance> entry in the result point's 
+hash.  In addition, the distance from a result point to the search point's 
+antipode will be stored in the C<antipode_distance> entry.  These can be 
+retreived using e.g.:
+
+  $meters_from_search_point  = $$point{search_result_distance};
+  $meters_to_antipodal_point = $$point{antipode_distance};
+
+=back
+
+=back
+
+
+=cut
+
+=head2 Distance( ... )
+
+=over
+
+C<$meters = $index-E<gt>Distance( \%point_1, \%point_2 );>
+
+C<$meters = $index-E<gt>Distance( \@point_1, \@point_2 );>
+
+C<$meters = $index-E<gt>Distance( \%point_1, \@point_2 );>
+
+C<$meters = $index-E<gt>Distance( \@point_1, \%point_2 );>
+
+Returns the distance in meters between two points
+
+The haversine function is used to compute the distance.  As this assumes a 
+spherical body the distances returned may show errors.  Using the default 
+options, these errors are up to 0.056% (north - south) or 1.12% (east - west).  
+Such errors typically start becoming significant at distances over S<20 km>.
+
+B<C<%point_1>> or B<C<@point_1>>, B<C<%point_2>> or B<C<@point_2>>
+
+=over
+
+The points to measure the distance between
+
+These can be either hashes containing at a minimum a C<lat> and a C<lon> value 
+(both in degrees) or arrays giving each point.  See the B<POINTS> section above 
+for details.
+
+=back
+
+=back
+
+
+=cut
+
+=head2 DistanceFrom( ... )
+
+=over
+
+C<$meters = $index-E<gt>DistanceFrom( \%point_1 );>
+
+C<$meters = $index-E<gt>DistanceFrom( \@point_1 );>
+
+Set an initial point to measure distances from
+
+Note that any call to C<Distance(...)> and some calls to C<Search(...)> 
+(those using the C<radius> or C<sort_results> options) will overwrite the 
+initial point set with this method.
+
+B<C<%point_1>> or B<C<@point_1>>
+
+=over
+
+The point to measure distances from
+
+This can be either a hash containing at a minimum a C<lat> and a C<lon> value 
+(both in degrees) or an array giving the point.  See the B<POINTS> section above 
+for details.
+
+=back
+
+=back
+
+
+=cut
+
+=head2 DistanceTo( ... )
+
+=over
+
+C<$meters = $index-E<gt>DistanceTo( \%point_2 );>
+
+C<$meters = $index-E<gt>DistanceTo( \@point_2 );>
+
+Returns the distance in meters between the specified point and the one set 
+earlier with C<DistanceFrom(...)>.
+
+The haversine function is used to compute the distance.  As this assumes a 
+spherical body the distances returned may show errors.  Using the default 
+options, these errors are up to 0.056% (north - south) or 1.12% (east - west).  
+Such errors typically start becoming significant at distances over S<20 km>.
+
+B<C<%point_2>> or B<C<@point_2>>
+
+=over
+
+The point to measure distances to
+
+This can be either a hash containing at a minimum a C<lat> and a C<lon> value 
+(both in degrees) or an array giving the point.  See the B<POINTS> section above 
+for details.
+
+=back
+
+=back
+
+
+=cut
+
+=head2 GetConfiguration( )
+
+=over
+
+C<%configuation = $index-E<gt>GetConfiguration( );>
+
+Returns the running configuration of the Geo::Index object.
+
+The return value is a hash with the following entries:
+
+=over
+
+C<key_type> - The key type in use:
+
+=over
+
+'C<text>' for text keys (e.g. 'C<12:345,6789>')
+
+'C<numeric>' for 64-bit numeric keys
+
+'C<packed>' for 64-bit numeric keys packed into an 8-byte string
+
+=back
+
+C<code_type> - The type of backend code in use:
+
+=over
+
+'C<perl>' for Perl functions
+
+'C<float>' for C functions mostly using C<float> values.
+
+'C<double>' for C functions mostly using C<double> values.
+
+=back
+
+C<levels> - Number of levels in index (excluding the global level)
+	
+C<planetary_radius> - Average planetary radius (in meters)
+
+C<polar_circumference> - Polar circumference (in meters)
+
+C<equatorial_circumference> - Equatorial circumference (in meters)
+	
+C<size> - Number of points currently indexed
+
+=back
+
+=back
+
+
+=cut
+
+=head2 GetStatistics( )
+
+=over
+
+C<@stats = $index-E<gt>GetStatistics( );>
+
+Returns statistics regarding the Geo::Index object.
+
+The return value is a list with one entry per level.  Each list entry is a hash 
+reference giving statistics for a single level of the index and contains the 
+following entries:
+
+=over
+
+C<level> - The level number the statistics are for
+
+C<points> - Total number of points indexed in this level
+
+C<tiles> - Number of tiles containing at least one point
+
+C<min_tile_points> - Minimum number of points in a non-empty tile
+
+C<max_tile_points> - Maximum number of points in a non-empty tile
+
+C<avg_tile_points> - Average number of points in a non-empty tile
+
+=back
+
+=back
+
+
+=cut
+
+=head1 PERFORMANCE
+
+=head2 Overview
+
+Geo::Index is intended for stand-alone applications that need a way to quickly 
+perform proximity seaches on relatively small datasets (at most a few million 
+points).  Typical search speeds are three to five orders of magnitude faster 
+than a linear search.  For larger datasets and for applications running in a 
+server environment using something like PostGIS is more appropriate.
+
+Indexing speed is about 50,000 points per second when C<levels> is 20.  Search 
+speeds are highly dependant on the data indexed and on search parameters but are 
+typically in the neighborhood of a few thousand searches per second.
+
+Memory usage tends to be rather high; for 1,000,000 points the index is S<~3.2 GB> 
+for tightly clustered points or S<~4.6 GB> when spread evenly world-wide.  The 
+size of an index grows linearly with each added point at a rate of about S<4 kB> 
+per point.  When a point is first encountered whilst searching its size will 
+increase by about 100 bytes (this only happens once per point).
+
+Since performance is so dependant on data and usage, the the user is encouraged 
+to test all available options while developing their application before choosing 
+the one that works fastest.  The C<examples/benchmark.pl> script included with 
+this module may be helpful for measuring this module's performance.
+
+=head2 General tips
+
+Here are some guidelines for best results:
+
+=over
+
+=item * B<Requesting results as a list reference is faster than asking for a plain list.>
+
+That is, e.g., S<C<$results = Search(...);>> is faster than C<@results = Search(...);>
+
+=item * B<Post-conditions are faster than pre-conditions.>
+
+Benchmarking has shown that the cost of the Perl function call is higher than 
+that of the distance-related code.Thus there is probably no reason to use 
+pre-conditions.  Put concisely,
+
+=over
+
+ $results = $index->Search( $point, { post_condition => $code_ref } );
+
+=back
+
+is faster than
+
+=over
+
+ $results = $index->Search( $point, { pre_condition => $code_ref } );
+
+=back
+
+=item * B<Choose an appropriate value for C<levels> when creating the index>
+
+The C<Search(...)> method has best performance when the size of the most 
+detailed level of the index has a smaller physical size than the radius of a 
+typical search.  For example, if your searches are typically for points within 
+100 meters then an index with C<levels> should be set to at least 18 (~75 meters 
+at the equator) to yield best results; if typical searches have 10 meter radius 
+then C<levels> should be 22.
+
+The C<Closest(...)> method works best when the most detailed level of the 
+index contains a single point per tile and search points lie close to potential 
+result points.
+
+To help tune the C<levels> value, the C<GetConfiguration(...)> method can 
+be used to find out the physical size of the most detailed level along with 
+statistics on the number of points per index tile.
+
+=item * B<Use the C<quick_results> option when possible.>
+
+Filtering points and combining them into a single, flat list can be very 
+expensive.  Many applications can tolerate getting additional points beyond 
+those matching the search criteria.  An example of this is drawing points on 
+a map; if points are clipped to the visible area when they are 
+drawn it may not matter if some of them lie outside of it.
+
+=item * B<Use C<Search(...)> instead of C<Closest(...)> when you have a search radius.>
+
+The C<Closest(...)> function is most efficient when no search radius is 
+specified or when result points lie very close to the search point.  Closeness 
+is relative to the tile size of the most detailed index level; for the default 
+index depth (C<20>), "very close" is roughly within about 100 meters.
+
+When clipping results to a maximal radius it is typically much faster to use 
+C<Search(...)> with the C<sort_results> and C<max_results> options*.
+
+For example, to find the closest C<$n> points within distance C<$d> of a point 
+C<$p> it is usually much faster to use
+
+=over
+
+ %options = (
+              max_results    => $n, 
+              radius         => $d, 
+              sort_results   => 1,
+              post_condition => sub { return $_[0] != $_[1]; }
+            );
+ $results = $index->Search( $p, \%options );
+
+=back
+
+instead of 
+
+=over
+
+ $results = $index->Closest( $p, $n { radius => $d } );
+
+=back
+
+* The C<post_condition> shown in the example omits the search point from 
+the results and is needed to fully emulate the behavior of C<Closest(...)>.
+
+=back
+
+=head2 Technical discussion
+
+Both C<Search(...)> and C<SearchByBounds(...)> are very fast since 
+they can find the relevant index tiles in linear time.  Since the time needed to 
+filter the results is directly proportional to the number of points retreived 
+from the index, best performance occurs when the size of the most detailed tiles 
+is smaller than that of the typical search radius or search bounds.
+
+Searches run using C<Closest(...)> are done starting from the most 
+detailed level and work upwards.  Best performance occurs when a result is found 
+in the first few iterations.  If the first iteration that finds points yields a 
+large number of points then performance will suffer since the distance to each 
+of these points will need to be measured to find the closest.  For similar 
+reasons, requesting a large number of closest points in a single call will also 
+impact performance.  The C<Farthest(...)> method is largely a wrapper for 
+C<Closest(...)> and thus exhibits similar behavior.
+
+Some functions within Geo::Index have optional implimentations written in C.  If 
+these are active (by default they are whenever possible) searches typically run 
+25% to 50% faster.
+
+Whenever possible Geo::Index uses numeric index keys.  Compared to text index 
+keys, numeric keys improve performance with about 30% faster speed and about 50% 
+smaller index memory usage.  The downside to numeric keys is that they are less 
+legible to humans while debugging.  (Whether numeric or text keys are used can 
+be changed by setting the appropriate value at the top of C<Geo/Index.pm>)
+
+=head2 Benchmark results
+
+Typical benchmark results run on a modern workstation using numeric keys and 
+double-precision C low-level code are as follows:
+
+=over
+
+=item
+
+B<C<IndexPoints(...)>>
+
+Points can be added to an index at the rate of about 50,000 per second.
+
+=item
+
+B<C<Search(...)>>
+
+Typical searches returning values run at about 25,000 to 50,000 searches per 
+second.  Worst-case performance is under 50 searches per second and searches 
+returning no results run at over 100,000 searches per second.  The overhead of 
+traversing the results is fairly negligable.
+
+Quick searches run at 120,000 to 150,000 searches per second.  Actually doing 
+anything with the results slows things down a lot.  Including traversal of the 
+results, a typical quick search runs at 40,000 to 100,000 searches per second 
+with the worst-case being about 80 searches per second.
+
+If distances to the result points are not needed, quick searches are typically 
+about 75% faster than normal ones albeit with about 5 times as many results 
+being returned.
+
+=item
+
+B<C<SearchByBounds(...)>>
+
+For the C<SearchByBounds(...)> method run time correlates with the 
+size of the bounding box with smaller bounding boxes typically yielding faster 
+run times.
+
+A fairly typical search yielding about 50 results runs at about 10,000 searches 
+per second in normal mode and about 30,000 searches per second in quick mode.
+A nearly worst case example is a search returning 100,000 points; this will run 
+at about 5 searches per second in normal mode or about 8000 searches per second 
+in quick mode.
+
+
+=item
+
+B<C<Closest(...)>>
+
+For the Closest(...) method the highest performance is seen when there are 
+result points close to the search point.  Search speeds for the single closest 
+point are typically in excess of 20,000 per second for close-by results or 
+about 8,000 per second when results are far away.  Worst case speeds of about 
+1,000 searches per second occur when all indexed points are in the hemisphere 
+opposite the search point.
+
+=item
+
+B<C<Farthest(...)>>
+
+For the Farthest(...) method the highest performance is seen when there are 
+result points nearly antipodal to the search point.  Search speeds for the 
+single farthest point are typically in excess of 20,000 per second when 
+nearly-antipodal points exist.  Worst case speeds of about 1,000 searches per 
+second occur when all indexed points are in the same hemisphere as the search 
+point.
+
+=back
+
+Note that the numbers above are approximate and are highly dependant on the 
+data being searched, the type of search being run, and on the number of results 
+returned.  Actual searches may be an order of magnitude or more slower.  
+
+A sample benchmark run can be found in C<examples/benchmark.txt>  To run the 
+benchmarks yourself you can run C<examples/benchmark.pl>  It needs the 
+Devel::Size and Time::HiRes modules installed and a single run takes about 8 
+minutes.
+
+Since Perl constants cannot be changed from the commandline you will need to 
+edit the C<Geo/Index.pm> to force the use of numeric keys, packed numeric keys, 
+or text keys.  This can be done by uncommenting the appropriate lines at the 
+head of the file (look for C<USE_NUMERIC_KEYS> and C<USE_PACKED_KEYS>).  When 
+running C<benchmark.pl>, the various other options can be found at the top of 
+the script.  When writing your own programs you can switch between the Perl and 
+C single- or double-precision low-level code by using the C<function_type> 
+option when calling C<new(...)>.
+
+=head2 Potential optimizations
+
+The high cost of constructing and traversing the results seems inherent to the 
+Perl language and there does not seem to be any way to avoid it.  The is some 
+potential for optimization though:
+
+=over
+
+=item *
+
+The C<pre_condition> and C<post_condition> function calls might be sped up by 
+assigning them to function handles (much as is done with C<HaversineDistance>, 
+etc.) instead of making the calls by dereferencing the variables.
+
+=item *
+
+Performance could potentially be improved by splitting the current combined 
+index into individual indices for each level.  Having smaller keys and indices 
+should result in higher performance but the additional layer of indirection 
+could slow things down in some circumstances.
+
+=item *
+
+Improvements might be possible to the performance of C<Closest( I<n>, ...)> 
+where S<C<I<n>>E<gt>1> and per-point distances are not needed by the caller.  At 
+each iteration of the algorithm the previously-used search radius gives the 
+maximal distance to all points already found, obviating the need to calculate 
+every point's distance.  Only points in the final level of the search would need 
+to have their distances calculated.  The downside to this method is that the 
+point distances would not be available for all points in a result set (only for 
+those found in the final search level).
+
+=item *
+
+A number of alternative datastructures were explored for the point index but 
+benchmarking showed plain Perl hashes to be by far the most efficient.  It is 
+possible, though in my opinion unlikely, that a faster data structure choice 
+exists that is suitable for use in this module.
+
+=back
+
+=head1 THEORY OF OPERATION
+
+=head2 Overview
+
+A given index comprises sets of tiles at various zoom levels with each tile 
+containing a list of the points that lie within it.  The lowest level of the 
+index covers the entire globe.  Each higher index level contains twice as many 
+tiles in each direction.  At each zoom level points are linearly mapped to 
+grid tiles based on their latitudes and longitudes using an equirectangular 
+projection.  This is fairly analagous to how typical web slippy maps are 
+organized (though they use a pseudo-mercator projection).
+
+As one approaches the poles the tiles become increasingly distorted with the 
+area (in square meters) covered by each tile becoming progressively smaller.
+The distance in meters for one degree of longitude gets smaller as one moves 
+away from the equator.  The distance in meters for one degree of latitude, 
+however, remains constant at all latitudes.
+
+Each tile has a name that gives its zoom level and position.  These names are 
+used as keys into a Perl hash allowing the quick retrieval of the points that 
+lie within a given tile.  The various search methods are designed to efficiently 
+pull points from this index and filter them in various ways.  The format used 
+for the keys is described in the B<Tile naming> section below.
+
+Additional datastructures (e.g. the list of all points in the index) are also 
+present but knowing their details is not needed to understand how the index 
+functions.  In the descriptions below, some minor (but often critical) details 
+have been omitted and some simplifications have been made; these details (mainly 
+edge cases) are discussed in the code comments.
+
+
+=head2 Populating the index
+
+When a point is added to the index it is stored multiple times in the index 
+hash, once for each level.  This is done as follows:
+
+=over
+
+=item *
+
+The point's latitude and longitude are converted to integers.  This is done 
+using a simple linear mapping.  In pseudo-code, the equations used are:
+
+ max_size = 2**(levels - 1)
+ 
+ integer_latitude  = floor( ( latitude + 90.0 )  * max_size / 180.0 )
+ integer_latitude  = max_size - 1 if (integer_latitude == max_size)
+ 
+ integer_longitude = floor( ( longitude + 180.0 ) * max_size / 360.0 ) % max_size
+	
+The values for C<latitude> and C<longitude> are in degrees and C<levels> is 
+the number of levels in the index (not counting the S<global one).>
+
+=item *
+
+Each index level is looped through from the index's maximum level to C<0>.  At 
+each level, the key (comprised of C<level>, C<integer_latitide>, and 
+C<integer_longitide>, see also below) is used to retrieve the corresponding 
+value from the index hash.  This value is a reference to the list of points that 
+lie within the grid tile named by the key.  The point being indexed is added to 
+the retreived list.  If there is no list stored in the index for the current key 
+then a new list is created and added.  As a special case, all points adjacent to 
+the poles (that is points with integer latitudes of C<0> or C<max_size - 1>) use 
+the longitude C<ALL> in their keys.
+
+Once the point has been added, the integer latitudes and longitudes as well as 
+the C<max_size> are shifted right by one bit in preparation for the the next 
+level.
+
+=item *
+
+Once a the point has been added to the index at each level, the point is added to 
+the global index entry using the key S<C<ALL>, C<ALL>, C<ALL>>.  (All indexed 
+points can be found under this key.)
+
+=back
+
+=head2 Basic searching
+
+The C<Search(...)> method is typically used to find all points lying 
+within a given radius of a search point.  Two steps are performed by this 
+method: retrieval of preliminary results and filtering of the results based on 
+the search criteria.
+
+If no search radius was specfied, if a global search was requested, or if the 
+search radius covers more than half the globe then the preliminary results are 
+all points in the index.  Otherwise, the preliminary results are gathered as 
+follows:
+
+The appropriate tile zoom level to use is determined using:
+
+ shift = ceil( log2( search_radius / half_circumference ) )
+ level = max_level - shift
+
+This results in the smallest level that could potentially contain all result 
+points within a single tile.  
+
+The search radius (in meters) is converted to two search angular radii, one for 
+latitude and one for longitude.  This is done since the number of meters per 
+degree longitude decreases as one approaches the poles.  Thus the north-south 
+(latitude) search radius remains constant at all latitudes but the east-west 
+(longitude) search radius increases as one nears the poles.
+
+Each extreme is converted to an integer and shifted right by the determined 
+C<shift>,  The preliminary results are retrieved from the index by iterating 
+over the keys for the computed level, bounded by the integer extrema.  This 
+typically, but not always, results in a list of pointers to four tiles' points.
+
+If the C<quick_results> option is active then this preliminary list of lists of 
+points is returned.  If not then the points are filtered to only include those 
+matching the search criteria.  The filtered points are optionally sorted and 
+then returned.  Note that when large numbers of points have been found this 
+filtering can be very slow; see B<PERFORMANCE> above for details.
+
+=head2 Proximity searching
+
+The C<Closest(...)> and C<Farthest(...)> methods find the points 
+closest to (or farthest from) a search point.  The C<Closest(...)> method 
+works as follows:
+
+The search starts at the most detailed level of the index and proceeds to the 
+least detailed (C<0>).  At each level, the grid tile that the search point lies 
+in along with the three closest grid squares are identified.  The method used 
+for selecting the adjacent tiles is to look at the least-significant bits of the 
+integer position at the previous (more detailed) level.  A C<1> bit for the 
+latitude selects tiles to the north, a C<0> bit the ones to the south.  Likewise 
+a C<1> for the longitude selects the ones east and a C<0> the ones west.
+
+Now that the four tiles have been identified, the largest radius from the search 
+point to the tile edges is determined.  The distance from the search point to 
+each point within the four tiles is measured.  If the point is within the radius 
+computed and it passes any pre- or post-condition tests it is added to the 
+results list.  To speed up processing, points that have already been rejected 
+along with the distances so far measured are cached.  As a convenience, by  
+default a filter is applied that omits the search point from the results.
+
+Once all points within a level's four chosen tiles have been gathered a check is 
+done to see whether at least the requested number of points have been found.  If 
+they have then the loop ends, if not then the next (less-detailed) level is 
+processed.
+
+By default, the results are then sorted by distance which ensures that the 
+closest results are earliest in the list.  This is necessary since although the 
+nature of the algorithm tends to place closer points earlier in the results 
+there is no inherent order to the points added from a particular index level.
+Lastly, the requested number of result points is returned.
+
+The C<Farthest(...)> method is largely implemented as a wrapper for 
+C<Closest(...)>.  It functions by finding the closest points to the search 
+point's antipode.
+
+=head2 Searching by bounding box
+
+The C<SearchByBounds(...)> method works much the same as C<Search(...)>
+method.  Instead of computing extrema of a search circle, those of the supplied 
+bounding box are used.  The tile level used is C<max( latitude_level, longitude_level )> 
+where C<latitude_level> and C<longitude_level> are the most detailed levels that 
+could potentially (given their extrema's angular distances) contain their 
+respective extrema within a single tile in each direction.  The remainder of the 
+method is identical to that of C<Search(...)> albeit with all 
+distance-related code removed.
+
+=head2 Tile naming (key generation)
+
+As mentioned earlier, keys consist of a zoom level, a latitude, and a longitude.
+Each key uniquely names a given tile.
+
+Zoom levels are either integers between C<0> and the maximum zoom level or the 
+special zoom level C<ALL> (with the value C<-1>) that covers the entire globe.
+Latitudes and longitudes are integers between C<0> and one less than the maximum 
+grid size for the level.  The tiles immediately adjacent to the poles are 
+treated differently.  In these areas the coverage of each tile is quite small 
+and the algorithm around the poles would normally be complex.  To accomodate 
+these issues, the special value C<ALL> (with the value C<-1>) is used for the 
+longitude of the polar tiles (those areas with the lowest or highest latitude 
+value for the key's level).  All points lying in a polar region are assigned to 
+that region's overarching C<ALL> tile.  At the global level all three components 
+are set to C<ALL>.
+
+If Perl has been compiled with 64-bit support then each key is packed into a 
+64 bit integer.  The level is stored in the upper 6 bits (bits 58 .. 63), the 
+integer latitude in the next 29 bits (bits 29 .. 57), and the integer longitude 
+in the low 29 bits (bits 0 .. 28).  To represent the C<ALL> value all bits in 
+the relavent field are set to C<1>.  Note that even on 32-bit systems Perl is 
+often compiled with 64-bit support.
+
+If Perl does not have 64-bit support then a different format is used.  In most 
+places within Geo::Index, keys are stored as three-element array references.
+The first field contains the level, the second the integer latitude and the 
+third the integer longitude.  If present, C<ALL> values are stored as-is as 
+their integer value (C<-1>).  For accessing the index, keys are converted to 
+strings with the format "I<level>C<:>I<latitude>C<,>I<longitude>" with the 
+literal string "C<ALL>" being used for C<ALL> values.
+
+=head2 Object structure
+
+Each index object is a hash containing a number of entries  These are:
+
+=over
+
+B<C<$self-E<gt>{index}>> - The points index
+
+Entry is a hash reference.  Keys are tile names (as discussed above), values are lists of 
+point references.
+
+B<C<$self-E<gt>{indices}>> - Indices used for each point
+
+Entry is a hash reference.  Keys are point references, values are lists of tile names.
+
+B<C<$self-E<gt>{positions}>> - Each point's position when indexed
+
+Entry is a hash reference.  Keys are point references, values are two-element lists giving 
+each point's latitude and longitude at the time it was indexed.
+
+B<C<$self-E<gt>{levels}>> - Number of levels in the index (excluding the 
+global level)
+
+B<C<$self-E<gt>{planetary_radius}>> - The planetary radius used by the index 
+(in meters)
+
+B<C<$self-E<gt>{polar_circumference}>> - The polar circumference used by the 
+index (in meters)
+
+B<C<$self-E<gt>{equatorial_circumference}>> - The equatorial circumference 
+used by the index (in meters)
+
+=back
+
+=head1 BUGS AND DEFICIENCIES
+
+=head3 Known issues
+
+=over
+
+=item * This module is not believed to be thread-safe.  In specific:
+
+=over
+
+=item * 
+The C<SetUpDistance(...)> function stores the first point's position in 
+global variables.
+
+To fix this, C<DistanceFrom*(...)> and C<DistanceTo*(...)> would 
+need to be removed plus C<SetUpDistance*(...)> and 
+C<HaversineDistance*(...)> would need to be combined into a single 
+4-argument C<HaversineDistance*(...)> function.  Calling code would need 
+to be modified as appropriate.  In terms of performance, the overall cost of 
+doing this is likely quite low.
+
+=item * 
+The search code stores distances computed for a specific search into the point 
+datastructures.  If multiple concurrent searches are run against a single index 
+then distances computed by one search may overwrite those from another search.  
+This can lead to inconsistent results.
+
+To fix this a per-search distance hash would need to be maintained.  This could 
+have serious performance implications and would preclude returning the point 
+distances within the point hashes.  The distances could, however, be returned in 
+an additional datastructure.
+
+=item *
+Adding and deleting points to/from the index is not atomic.  Running e.g. a 
+search while points are being added or deleted can lead to unpredictable 
+behavior (up to and including the program crashing).
+
+One could fix this by adding object-level locks:
+
+=over
+
+=item * Block concurrent calls to the C<Index(...)> and C<DeletePointIndex(...)>methods
+
+=item * Block calls to the C<Index(...)> and C<DeletePointIndex(...)> methods while searches are running
+
+=item * Block calls to C<Search(...)> I<et al.> when the C<Index(...)> or C<DeletePointIndex(...)> methods are active 
+
+=back
+
+=back
+
+=back
+
+=over
+
+=item *
+Including the same point in multiple indices or searches at the same time could 
+lead to interesting results.
+
+As mentioned above, this is due to the storage of search result distances within 
+the points and not within the index object.  Each search that involves a given 
+point will likely overwrite its C<search_result_distance> value.
+
+This could be encountered in a number of ways.  For example, a search using a 
+condition function that itself runs a search against the second index could be 
+problematic.  This could be encountered even when using a single index.  For 
+example, if code relies on the distances values from a search it should save a 
+copy of them before running subsearches against the same set of points.  If this 
+is not done then the distance values from the first search may be overwritten by 
+those of the subsequent searches.
+
+=item *
+
+Geo::Index uses the spherical haversine formula to compute distances.  While 
+quite fast, its accuracy over long distances is poor, with a worst case error 
+of about 0.1% (22 km).  Since the module already has provision for changing the 
+backends used for the distance methods, adding a new backend to, for example, 
+compute accurate distances on e.g. a WGS-84 spheroid would be simple and 
+straight-forward.
+
+=item *
+
+In places the code can be repetitious or awkward in style.  This was done 
+because, especially in the inner loops, speed has been favoured over clarity.
+
+=back
+
+=head3 Reporting bugs
+
+Please submit any bugs or feature requests either to C<bug-geo-index at rt.cpan.org> 
+or through the web interface at L<http://rt.cpan.org/NoAuth/ReportBug.html?Queue=Geo-Index>.  
+I will receive notification when you do and you will be automatically notified 
+of progress on your submission as it takes place.
+
+=head1 AUTHOR
+
+Alex Kent Hajnal S<  > C<akh@cpan.org> S<  > L<https://alephnull.net/software>
+
+
+=head1 COPYRIGHT
+
+Copyright 2019 Alexander Hajnal, All rights reserved
+
+This module is free software; you can redistribute it and/or modify it under 
+the same terms as Perl itself.  See L<perlartistic>.
+
+
+
+=cut
+
