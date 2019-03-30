@@ -48,23 +48,31 @@ Find the point or points closest to a given point
 [`$results_ref = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
 Find the point or points farthest from a given point
 
-## [Distance( ... )](Distance(...))
+## [Distance(…)](Distance(...))
 [`$meters = $index->Distance( \%point_1, \%point_2 );`](Distance(...))\
 [`$meters = $index->Distance( \@point_1, \@point_2 );`](Distance(...))\
 [`$meters = $index->Distance( \%point_1, \@point_2 );`](Distance(...))\
 [`$meters = $index->Distance( \@point_1, \%point_2 );`](Distance(...))\
 Returns the distance in meters between two points
 
-## [DistanceFrom( ... )](DistanceFrom(...))
+## [DistanceFrom(…)](DistanceFrom(...))
 [`$meters = $index->DistanceFrom( \%point_1 );`](DistanceFrom(...))\
 [`$meters = $index->DistanceFrom( \@point_1 );`](DistanceFrom(...))\
 Set an initial point to measure distances from
 
-## [DistanceTo( ... )](DistanceTo(...))
+## [DistanceTo(…)](DistanceTo(...))
 [`$meters = $index->DistanceTo( \%point_2 );`](DistanceTo(...))\
 [`$meters = $index->DistanceTo( \@point_2 );`](DistanceTo(...))\
 Returns the distance in meters between the specified point and the one set 
 earlier with [`DistanceFrom(...)`](method_DistanceFrom).
+
+## [OneDegreeInMeters(…)](OneDegreeInMeters(...))
+[`( $meters_ns, $meters_ew ) = $index->OneDegreeInMeters( $latitude_radians );`](OneDegreeInMeters(...))\
+Returns length in meters of one degree (N/S and E/W) at given latitude
+
+## [OneMeterInDegrees(…)](OneMeterInDegrees(...))
+[`( $degrees_ns, $degrees_ew ) = $index->OneMeterInDegrees( $latitude_radians );`](OneMeterInDegrees(...))\
+Returns length in degrees of one meter (N/S and E/W) at given latitude
 
 ## [GetConfiguration( )](GetConfiguration(%20))
 [`%configuation = $index->GetConfiguration( );`](GetConfiguration(%20))\
