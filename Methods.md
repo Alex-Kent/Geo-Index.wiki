@@ -1,41 +1,41 @@
 Click on any method name for more details.
 ## [new(…)](new(...))
-**[`$index = Geo::Index->new()`;](new(...))**\
+[`$index = Geo::Index->new()`;](new(...))\
 Create a new empty index using default options:\
 Radius and circumferences are those of Earth, `levels` is set to 20 (~40 m index resolution).
 
-**[`$index = Geo::Index->new( \@points );`](new(...))**\
+[`$index = Geo::Index->new( \@points );`](new(...))\
 Create a new index using default options and populate it with the given points.
 
-**[`$index = Geo::Index->new( \%options );`](new(...))**\
+[`$index = Geo::Index->new( \%options );`](new(...))\
 Create a new empty index using specified options.
 
-**[`$index = Geo::Index->new( \@points, \%options );`](new(...))**\
+[`$index = Geo::Index->new( \@points, \%options );`](new(...))\
 Create a new index using specified options and populate it with the given points.
 
 ## [IndexPoints(…)](IndexPoints(...))
-**[`$index->IndexPoints( \@points );`](IndexPoints(...))**\
+[`$index->IndexPoints( \@points );`](IndexPoints(...))\
 Add points in list to the index
 
 ## [Index(…)](Index(...))
-**[`$index->Index( \%point );`](Index(...))**\
-**[`$index->Index( \@point );`](Index(...))**\
+[`$index->Index( \%point );`](Index(...))\
+[`$index->Index( \@point );`](Index(...))\
 Add a single point to the index
 
 ## [DeletePointIndex(…)](DeletePointIndex(...))
-**[`$index->DeletePointIndex( \%point );`](DeletePointIndex(...))**\
+[`$index->DeletePointIndex( \%point );`](DeletePointIndex(...))\
 Delete specified point from index
 
 ## [Search(…)](Search(...))
-**[`@results     = $index->Search( \%point, \%options );`](Search(...))**\
-**[`$results_ref = $index->Search( \%point, \%options );`](Search(...))**\
+[`@results     = $index->Search( \%point, \%options );`](Search(...))\
+[`$results_ref = $index->Search( \%point, \%options );`](Search(...))\
 Search index for points near a given point
 
 ## [SearchByBounds(…)](SearchByBounds(...))
-**[`@results     = $index->SearchByBounds( \@bounds, \%options );`](SearchByBounds(...))**\
-**[`@results     = $index->SearchByBounds( \%bounds, \%options );`](SearchByBounds(...))**\
-**[`$results_ref = $index->SearchByBounds( \@bounds, \%options );`](SearchByBounds(...))**\
-**[`$results_ref = $index->SearchByBounds( \%bounds, \%options );`](SearchByBounds(...))**\
+[`@results     = $index->SearchByBounds( \@bounds, \%options );`](SearchByBounds(...))\
+[`@results     = $index->SearchByBounds( \%bounds, \%options );`](SearchByBounds(...))\
+[`$results_ref = $index->SearchByBounds( \@bounds, \%options );`](SearchByBounds(...))\
+[`$results_ref = $index->SearchByBounds( \%bounds, \%options );`](SearchByBounds(...))\
 Search index for points within a given bounding box
 
 ## [Closest(…)](Closest(...))
