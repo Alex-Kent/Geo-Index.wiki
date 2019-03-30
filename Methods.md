@@ -26,7 +26,7 @@ Add a single point to the index
 **[`$index->DeletePointIndex( \%point );`](DeletePointIndex(...))**\
 Delete specified point from index
 
-## [Search(…)](Search)
+## [Search(…)](Search(...))
 **[`@results     = $index->Search( \%point, \%options );`](Search(...))**\
 **[`$results_ref = $index->Search( \%point, \%options );`](Search(...))**\
 Search index for points near a given point
