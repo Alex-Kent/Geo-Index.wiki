@@ -117,7 +117,7 @@ above.
   - **Specify a build and library directory**\
     If you want to use the compiled C functions but don't want the build to be done 
     in the current directory, you can specify an alternate build and library 
-    directory here.  The example below creates `build` and `lib` directories along 
+    directory.  The example below creates `build` and `lib` directories along 
     with a `config` file in `/tmp/`.  For your own scripts, change `/tmp` as 
     appropriate for your environment.  The following should appear near the top of 
     your script:
