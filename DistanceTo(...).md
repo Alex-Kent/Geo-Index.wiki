@@ -16,3 +16,7 @@ The point to measure distances to
 This can be either a hash containing at a minimum a `lat` and a `lon` value 
 (both in degrees) or an array giving the point.  See the [POINTS](Points) section 
 for details.
+
+---
+
+Whenever possible, this method will be transparently replaced with an optimized C version.
