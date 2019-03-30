@@ -8,8 +8,7 @@ initial point set with this method.
 
 ---
 
-**`%point_1`** or **`@point_1`**
-
+**`%point_1`** or **`@point_1`**\
 The point to measure distances from
 
 This can be either a hash containing at a minimum a `lat` and a `lon` value 
