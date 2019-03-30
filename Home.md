@@ -63,3 +63,5 @@ This document describes Geo::Index version 0.1.0
     $index->DistanceFrom( [ 90, 0 ] );
     my $m = $index->DistanceTo( $points[1] );
     printf("Pole to pole:      %i km\n", $m / 1000);
+
+Further sample code can be found in the [`examples/`](https://github.com/Alex-Kent/Geo-Index/tree/master/examples) directory.
