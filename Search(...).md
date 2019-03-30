@@ -105,3 +105,14 @@ performance is highly dependent on both the search radius and on the number and
 distribution of the indexed points.  If you adjust this value be sure to 
 benchmark your application using a real dataset and the parameters (both typical 
 and worst-case) that you expect to use.
+
+**Return value**
+
+In list context the return value is a list of references to the points found or 
+an empty array if none were found.
+
+In scalar context the return value is a reference to the aforementioned list or 
+`undef` if no results were found.
+
+See above section for the results returned when the `quick_results` option is 
+active.
