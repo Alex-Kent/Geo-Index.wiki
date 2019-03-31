@@ -16,7 +16,7 @@ then `cd` to the script's working directory.  Next, run the following command:
 
       perl -e "use Geo::Index;"
 
- The C code should automatically be compiled and stored in the `_Inline` 
+  The C code should automatically be compiled and stored in the `_Inline` 
 subdirectory.  Once this has been done, change permissions and/or ownership of 
 the `_Inline` subdirectory and its contents to suit your liking.  A simple 
 `chmod -w -R _Inline` might suffice.
