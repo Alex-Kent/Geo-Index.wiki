@@ -6,9 +6,8 @@ so that it cannot write to files; this would normally prevent [Inline::C](https:
 from functioning.
 
 If you are running in a server environment and want to use the accelerated C
-functions but do not want [Inline::C](https://metacpan.org/pod/Inline::C) to 
-be able to write files to your script's working directory then there are two
-options available:
+functions but do not want to make your script's working directory writable 
+then there are two options available:
 
 - **Pre-build the C code**\
 To do this log in to the server as yourself (or another user as appropriate) 
