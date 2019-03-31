@@ -1,4 +1,7 @@
 Click on any method name for more details.
+
+# Indexing
+
 ## [new(…)](new(...))
 [`$index = Geo::Index->new()`;](new(...))\
 Create a new empty index using default options:\
@@ -26,6 +29,8 @@ Add a single point to the index
 [`$index->DeletePointIndex( \%point );`](DeletePointIndex(...))\
 Delete specified point from index
 
+# Searching
+
 ## [Search(…)](Search(...))
 [`@results     = $index->Search( \%point, \%options );`](Search(...))\
 [`$results_ref = $index->Search( \%point, \%options );`](Search(...))\
@@ -47,6 +52,8 @@ Find the point or points closest to a given point
 [`@results     = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
 [`$results_ref = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
 Find the point or points farthest from a given point
+
+# Distance and measurement
 
 ## [Distance(…)](Distance(...))
 [`$meters = $index->Distance( \%point_1, \%point_2 );`](Distance(...))\
@@ -73,6 +80,8 @@ Returns length in meters of one degree (N/S and E/W) at given latitude
 ## [OneMeterInDegrees(…)](OneMeterInDegrees(...))
 [`( $degrees_ns, $degrees_ew ) = $index->OneMeterInDegrees( $latitude_radians );`](OneMeterInDegrees(...))\
 Returns length in degrees of one meter (N/S and E/W) at given latitude
+
+# Metadata
 
 ## [GetConfiguration( )](GetConfiguration(%20))
 [`%configuation = $index->GetConfiguration( );`](GetConfiguration(%20))\
