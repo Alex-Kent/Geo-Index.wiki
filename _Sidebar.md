@@ -20,6 +20,7 @@
     * **Metadata**\
       [GetConfiguration](GetConfiguration(%20))\
       [GetStatistics](GetStatistics(%20))
+* [[Use on a server]]
 * [[Performance]]
 * [[Theory of operation]]
 * [[Bugs and deficiencies]]
