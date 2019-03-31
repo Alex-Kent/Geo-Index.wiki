@@ -34,7 +34,7 @@ point's antipode as determined by a previous call to [`Farthest(...)`](Farthest(
 This distance is computed using a ruggedized version of the haversine formula.
 
 As a convenience, most methods allow points to be specified using a shorthand 
-notation `[ _lat_, _lon_ ]` or `[ _lat_, _lon_, _data_ ]`.  Points 
+notation `[ `_`lat`_`, `_`lon`_` ]` or `[ `_`lat`_`, `_`lon`_`, `_`data`_` ]`.  Points 
 given in this notation will be converted to hash-based points.  If a point 
 created using this notation is returned as a search result it will be as a 
 reference to the hash constructed by Geo::Index and not as a reference to the 
