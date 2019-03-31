@@ -3,7 +3,7 @@
 Geo::Index is a Perl module for creating in-memory geographic points indices.
 Once indexed, fast searches can be run.
 
-Efficient searches can be performed using [`Search(…)`](Search(...)) to get all points 
+Efficient searches methods include [`Search(…)`](Search(...)) to get all points 
 within a distance from a given point, [`SearchByBounds(…)`](SearchByBounds(...)) to get all 
 points in an given area, [`Closest(…)`](Closest(...)) to get the closest points to a 
 given point, and [`Farthest(…)`](Farthest(...)) to get the farthest points from a given 
