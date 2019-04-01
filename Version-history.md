@@ -1,3 +1,11 @@
+* 0.0.3 (2019-04-01)\
+  Added Vacuum(...), Sweep(...), and tests plus bug fixes and minor enhancements
+  * **Sweep(...)**: New method
+  * **Vacuum(...)**: New method
+  * Added tests
+  * **SearchByBounds(...)**: Bug fixes
+  * **new(...)**: Added quiet option
+
 * 0.0.2 (2019-03-31)\
   Bug fixes and minor enhancements
   * **`Index(…)`**: Fixed bug for points added near (but not at) the north pole
