@@ -1,5 +1,5 @@
-`@results     = $index->Closest( \%point, $number_of_points_desired, \%options );`\
-`$results_ref = $index->Closest( \%point, $number_of_points_desired, \%options );`\
+`@results = $index->Closest( \%point, $number_of_points_desired, \%options );`\
+`$results = $index->Closest( \%point, $number_of_points_desired, \%options );`\
 Find the point or points closest to a given point
 
 Note that if you want to find the closest points within a given radius it may be 
