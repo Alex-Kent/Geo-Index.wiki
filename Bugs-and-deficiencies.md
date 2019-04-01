@@ -47,10 +47,11 @@ lead to interesting results.
     those of the subsequent searches.
 
 - Geo::Index uses the spherical haversine formula to compute distances.  While 
-quite fast, its accuracy over long distances is poor.  Since the module already 
-has provision for changing the backends used for the distance methods, adding a 
-new backend to, for example, compute accurate distances on e.g. a WGS-84 spheroid 
-would be simple and straight-forward.
+quite fast, its accuracy over long distances is poor, with a worst case error 
+of about 0.1% (22 km).  Since the module already has provision for changing the 
+backends used for the distance methods, adding a new backend to, for example, 
+compute accurate distances on e.g. a WGS-84 spheroid would be simple and 
+straight-forward.
 - In places the code can be repetitious or awkward in style.  This was done 
 because, especially in the inner loops, speed has been favoured over clarity.
 
