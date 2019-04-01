@@ -36,3 +36,5 @@ Value is a reference to a list of supported code types (as given above).
 * **`equatorial_circumference`** - Equatorial circumference (in meters)
 
 * **`size`** - Number of points currently indexed
+
+* **`tile_width`** - Width in meters of each tile at most-detailed level of index
