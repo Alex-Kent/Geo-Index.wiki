@@ -54,7 +54,7 @@ This  may not be an option for you but is mentioned for completeness.
 This method is similar to that descibed earlier.  When initially invoking Perl be sure to run `perl SCRIPT.pl` instead of `perl -T SCRIPT.pl` (where `SCRIPT.pl` is your program that normally runs under taint mode).  Subsequent invocations should work fine with taint mode on.
 
 - **Allow Inline to untaint things**\
-This method is quite effective but could be a potential security risk.  If asked,  Inline will ["blindly \[untaint\] fields in both %ENV and Inline objects"](https://metacpan.org/pod/Inline#untaint) thus allowing Inline::C code to compile and run under taint mode.  Needless to say if you are using taint mode in production you should think carefully before doing this.  To activate this method, Geo::Index should be included in your Perl script as follows:
+This method is quite effective but could be a potential security risk.  If asked,  Inline will ["blindly \[untaint\] fields in both `%ENV` and Inline objects"](https://metacpan.org/pod/Inline#untaint) thus allowing Inline::C code to compile and run under taint mode.  Needless to say if you are using taint mode in production you should think carefully before doing this.  To activate this method, Geo::Index should be included in your Perl script as follows:
         
         use Inline(Config => DIRECTORY => '/tmp');
         use Inline(Config => ( ENABLE => 'UNTAINT', NO_UNTAINT_WARN => 1 ) );
