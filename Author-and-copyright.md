@@ -1,4 +1,4 @@
-Alex Kent Hajnal    `akh@cpan.org`    [https://alephnull.net/software](https://alephnull.net/software)
+Alex Kent Hajnal    akh@cpan.org    [https://alephnull.net/software](https://alephnull.net/software)
 
 ---
 
