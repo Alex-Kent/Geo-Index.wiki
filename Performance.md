@@ -125,7 +125,8 @@ be changed by setting the appropriate value at the top of [`Geo/Index.pm`](https
 ## Benchmark results
 
 Typical benchmark results run on a modern workstation using numeric keys and 
-double-precision C low-level code are as follows:
+double-precision C low-level code with the index containing 1,000,000 points 
+are as follows:
 
 - **[`IndexPoints(…)`](IndexPoints(...))**
 
