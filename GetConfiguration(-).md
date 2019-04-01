@@ -37,4 +37,4 @@ Value is a reference to a list of supported code types (as given above).
 
 * **`size`** - Number of points currently indexed
 
-* **`tile_width`** - Width in meters of each tile at most-detailed level of index
+* **`tile_meters`** - Size in meters (at the equator) of each tile at the most-detailed level of index
