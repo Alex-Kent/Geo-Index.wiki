@@ -1,8 +1,8 @@
 * [Overview](Home)
+* [[Points]]
 * [[Methods]]
   * **Indexing**\
     [new](new(...))\
-    [[Points]]\
     [Index](Index(...))\
     [IndexPoints](IndexPoints(...))\
     [DeletePointIndex](DeletePointIndex(...))
