@@ -24,4 +24,5 @@
 * [[Performance]]
 * [[Theory of operation]]
 * [[Bugs and deficiencies]]
+* [[Version history]]
 * [[Author and copyright]]
