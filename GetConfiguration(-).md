@@ -13,6 +13,9 @@ The return value is a hash with the following entries:
 
   '`packed`' for 64-bit numeric keys packed into an 8-byte string
 
+* **`supported_code_types`** - The types of keys that can be used\
+Value is a reference to a list of supported key types (as given above).
+
 * **`code_type`** - The type of back-end code in use:
 
   '`perl`' for Perl functions
@@ -20,6 +23,9 @@ The return value is a hash with the following entries:
   '`float`' for C functions mostly using `float` values.
 
   '`double`' for C functions mostly using `double` values.
+
+* **`supported_code_types`** - The types of low-level code that can be used\
+Value is a reference to a list of supported code types (as given above).
 
 * **`levels`** - Number of levels in index (excluding the global level)
 
