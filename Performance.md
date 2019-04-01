@@ -8,7 +8,8 @@ server environment using something like PostGIS is more appropriate.
 
 Indexing speed is about 50,000 points per second when `levels` is 20.  Search 
 speeds are highly dependant on the data indexed and on search parameters but are 
-typically in the neighborhood of a few thousand searches per second.
+typically in the neighborhood of a few thousand searches per second (see 
+**Benchmark results**, below).
 
 Memory usage tends to be rather high; for 1,000,000 points the index is ~3.2 GB 
 for tightly clustered points or ~4.6 GB when spread evenly world-wide.  The 
