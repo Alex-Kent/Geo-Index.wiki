@@ -19,16 +19,24 @@ should not be set, altered, or deleted.
 - `data` - The optional user data supplied when a point was created 
 using the array shorthand.  This contents of this field may be freely modified 
 by the user.  See [`Index(...)`](Index(...)) and [`IndexPoints(...)`](IndexPoints(...)).
+
 - `lat_rad` - The point's latitude in radians \[ -pi  / 2 .. pi / 2 \]
+
 - `lon_rad` - The point's longitude in radians \[ -pi .. pi )
+
 - `circumference` - Circumference (in meters) of the circle of latitude 
 that the point falls on.  This is computed from the body's equatorial 
 circumference assuming a spherical (not an oblate) body.
+
 - `search_result_distance` - Distance (in meters) of point from search 
 point of previous search.  The distance computation assumes a spherical body 
 and is computed using a ruggedized version of the haversine formula.  This 
-value is only generated when [`Search(...)`](Search(...)) is called with the `radius` 
-or `sort_results` option.  See also [`Distance(...)`](Distance(...)), [`DistanceFrom(...)`](DistanceFrom(...)), and [`DistanceTo(...)`](DistanceTo(...)).
+value is generated when [`Search(...)`](Search(...)) is called with the `radius` 
+or `sort_results` option; for [`Closest(...)`](Closest(...)) and [`Farthest(...)`](Farthest(...)) 
+it is always calculated.
+
+  See also [`Distance(...)`](Distance(...)), [`DistanceFrom(...)`](DistanceFrom(...)), and [`DistanceTo(...)`](DistanceTo(...)).
+
 - `antipode_distance` - Distance (in meters) of point from search 
 point's antipode as determined by a previous call to [`Farthest(...)`](Farthest(...)).
 This distance is computed using a ruggedized version of the haversine formula.
