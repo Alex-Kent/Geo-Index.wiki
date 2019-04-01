@@ -60,4 +60,5 @@ because, especially in the inner loops, speed has been favoured over clarity.
 Please submit any bugs or feature requests via this repository's [issue tracker](https://github.com/Alex-Kent/Geo-Index/issues), to `bug-geo-index at rt.cpan.org` 
 or through the [CPAN bug tracker web interface](http://rt.cpan.org/NoAuth/ReportBug.html?Queue=Geo-Index). 
 In any case I will receive notification when you do and you will be automatically notified 
-of progress on your submission as it takes place.
+of progress on your submission as it takes place.  Any other comments can be sent 
+to akh@cpan.org.
