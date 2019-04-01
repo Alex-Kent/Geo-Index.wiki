@@ -13,4 +13,8 @@ See also [Vacuum(…)](Vacuum(...)).
 ---
 
 **`%point`** or **`@points`**\
-Either the point or a list of points to remove metadata from.
+Either the point or a list of points to remove metadata 
+
+---
+
+Added in 0.0.3
