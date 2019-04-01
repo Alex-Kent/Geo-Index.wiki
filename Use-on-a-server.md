@@ -38,3 +38,33 @@ your script:
     
   **Important:** The specified directory must exist and be writable before the script is run.\
 **Important:** The lines MUST appear in the order shown.
+  
+  Further discussion of this method can be found in the [**Inline** documentation](https://metacpan.org/pod/Inline#The-Inline-'directory').
+
+### Taint mode
+
+If your program uses taint mode then you may encounter issues with this module's use of Inline::C.  There are three possible solutions to this:
+
+- **Don't use taint mode**\
+This  may not be an option for you but is mentioned for completeness.
+    To disable taint mode remove the `-T` flag from your invocation of Perl.
+    For example, use `#!/usr/bin/perl` instead of `#!/usr/bin/perl -T`
+
+- **Pre-build the C code**\
+This method is similar to that descibed earlier.  When initially invoking Perl be sure to run `perl SCRIPT.pl` instead of `perl -T SCRIPT.pl` (where `SCRIPT.pl` is your program that normally runs under taint mode).  Subsequent invocations should work fine with taint mode on.
+
+- **Allow Inline to untaint things**\
+This method is quite effective but could be a potential security risk.  If asked,  Inline will ["blindly \[untaint\] fields in both %ENV and Inline objects"](https://metacpan.org/pod/Inline#untaint) thus allowing Inline::C code to compile and run under taint mode.  Needless to say if you are using taint mode in production you should think carefully before doing this.  To activate this method, Geo::Index should be included in your Perl script as follows:
+        
+        use Inline(Config => DIRECTORY => '/tmp');
+        use Inline(Config => ( ENABLE => 'UNTAINT', NO_UNTAINT_WARN => 1 ) );
+        use Geo::Index;
+
+    (Adjust `/tmp` to your liking.)
+
+Further discussion on using taint mode and Inline can be found on these external pages:
+
+- [How do I use Inline with mod_perl?](https://metacpan.org/pod/distribution/Inline-C/lib/Inline/C/Cookbook.pod#mod_perl) in the **Inline::C Cookbook**
+- [`untaint`](https://metacpan.org/pod/Inline#untaint) in the **Inline** documentation
+- [Taint mode](https://perldoc.perl.org/perlsec.html#Taint-mode) in the **perlsec** manpage
+- [How do I use taint mode?](http://perlmeme.org/howtos/secure_code/taint.html) - A brief introduction
