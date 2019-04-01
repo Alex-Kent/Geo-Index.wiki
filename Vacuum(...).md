@@ -13,7 +13,7 @@ See also [Sweep(…)](Sweep(...)).
 ---
 
 **`%point`** or **`@points`**\
-Either the point or a list of points to remove metadata 
+Either the point or a list of points to remove metadata from
 
 ---
 
