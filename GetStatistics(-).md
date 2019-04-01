@@ -3,9 +3,10 @@ Returns statistics regarding the Geo::Index object.
 
 ---
 
-The return value is a list with one entry per level.  Each list entry is a hash 
-reference giving statistics for a single level of the index and contains the 
-following entries:
+The return value is a list with one entry per level (excluding the global level).
+
+Each list element is a hash reference giving statistics for a single level of the 
+index and contains the following entries:
 
 * **`level`** - The level number the statistics are for
 
