@@ -2,6 +2,8 @@
 `$results = $index->Farthest( \%point );`\
 `@results = $index->Farthest( \%point, \%options );`\
 `$results = $index->Farthest( \%point, \%options );`\
+`@results = $index->Farthest( \%point, $number_of_points_desired );`\
+`$results = $index->Farthest( \%point, $number_of_points_desired );`\
 `@results = $index->Farthest( \%point, $number_of_points_desired, \%options );`\
 `$results = $index->Farthest( \%point, $number_of_points_desired, \%options );`\
 Find the point or points farthest from a given point
