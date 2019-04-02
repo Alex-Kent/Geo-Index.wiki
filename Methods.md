@@ -48,6 +48,8 @@ Search index for points within a given bounding box
 [`$results = $index->Closest( \%point );`](Closest(...))\
 [`@results = $index->Closest( \%point, \%options );`](Closest(...))\
 [`$results = $index->Closest( \%point, \%options );`](Closest(...))\
+[`@results = $index->Closest( \%point, $number_of_points_desired );`](Closest(...))\
+[`$results = $index->Closest( \%point, $number_of_points_desired );`](Closest(...))\
 [`@results = $index->Closest( \%point, $number_of_points_desired, \%options );`](Closest(...))\
 [`$results = $index->Closest( \%point, $number_of_points_desired, \%options );`](Closest(...))\
 Find the point or points closest to a given point
@@ -57,6 +59,8 @@ Find the point or points closest to a given point
 [`$results = $index->Farthest( \%point );`](Farthest(...))\
 [`@results = $index->Farthest( \%point, \%options );`](Farthest(...))\
 [`$results = $index->Farthest( \%point, \%options );`](Farthest(...))\
+[`@results = $index->Farthest( \%point, $number_of_points_desired );`](Farthest(...))\
+[`$results = $index->Farthest( \%point, $number_of_points_desired );`](Farthest(...))\
 [`@results = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
 [`$results = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
 Find the point or points farthest from a given point
