@@ -37,20 +37,28 @@ Delete specified point from index
 Search index for points near a given point
 
 ## [SearchByBounds(…)](SearchByBounds(...))
-[`@results     = $index->SearchByBounds( \@bounds, \%options );`](SearchByBounds(...))\
-[`@results     = $index->SearchByBounds( \%bounds, \%options );`](SearchByBounds(...))\
-[`$results_ref = $index->SearchByBounds( \@bounds, \%options );`](SearchByBounds(...))\
-[`$results_ref = $index->SearchByBounds( \%bounds, \%options );`](SearchByBounds(...))\
+[`@results = $index->SearchByBounds( \@bounds, \%options );`](SearchByBounds(...))\
+[`@results = $index->SearchByBounds( \%bounds, \%options );`](SearchByBounds(...))\
+[`$results = $index->SearchByBounds( \@bounds, \%options );`](SearchByBounds(...))\
+[`$results = $index->SearchByBounds( \%bounds, \%options );`](SearchByBounds(...))\
 Search index for points within a given bounding box
 
 ## [Closest(…)](Closest(...))
-[`@results     = $index->Closest( \%point, $number_of_points_desired, \%options );`](Closest(...))\
-[`$results_ref = $index->Closest( \%point, $number_of_points_desired, \%options );`](Closest(...))\
+[`@results = $index->Closest( \%point );`](Closest(...))\
+[`$results = $index->Closest( \%point );`](Closest(...))\
+[`@results = $index->Closest( \%point, \%options );`](Closest(...))\
+[`$results = $index->Closest( \%point, \%options );`](Closest(...))\
+[`@results = $index->Closest( \%point, $number_of_points_desired, \%options );`](Closest(...))\
+[`$results = $index->Closest( \%point, $number_of_points_desired, \%options );`](Closest(...))\
 Find the point or points closest to a given point
 
 ## [Farthest(…)](Farthest(...))
-[`@results     = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
-[`$results_ref = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
+[`@results = $index->Farthest( \%point );`](Farthest(...))\
+[`$results = $index->Farthest( \%point );`](Farthest(...))\
+[`@results = $index->Farthest( \%point, \%options );`](Farthest(...))\
+[`$results = $index->Farthest( \%point, \%options );`](Farthest(...))\
+[`@results = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
+[`$results = $index->Farthest( \%point, $number_of_points_desired, \%options );`](Farthest(...))\
 Find the point or points farthest from a given point
 
 # Distance and measurement
