@@ -1,9 +1,9 @@
 `@results = $index->Closest( \%point );`\
 `$results = $index->Closest( \%point );`\
-`@results = $index->Closest( \%point, $number_of_points_desired );`\
-`$results = $index->Closest( \%point, $number_of_points_desired );`\
 `@results = $index->Closest( \%point, \%options );`\
 `$results = $index->Closest( \%point, \%options );`\
+`@results = $index->Closest( \%point, $number_of_points_desired );`\
+`$results = $index->Closest( \%point, $number_of_points_desired );`\
 `@results = $index->Closest( \%point, $number_of_points_desired, \%options );`\
 `$results = $index->Closest( \%point, $number_of_points_desired, \%options );`\
 Find the point or points closest to a given point
