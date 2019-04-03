@@ -9,7 +9,7 @@
 Find the point or points closest to a given point
 
 Note that if you want to find the closest points within a given radius it may be 
-faster to use [`Search(…)`](Search(...)) instead.  See the [PERFORMANCE](Performance) section for 
+faster to use [`Search(…)`](Search(...)) instead.  See the **[[Performance]]** section for 
 more details.
 
 ---
@@ -19,7 +19,7 @@ The point to search near
 
 This is either a reference to a hash containing at a minimum a `lat` and a 
 `lon` value (both in degrees) or a reference to an array giving the point. 
-See the [POINTS](Points) section for details.
+See the **[[Points]]** section for details.
 
 **`$number_of_points_desired`**\
 The number of points that should be returned.
@@ -54,7 +54,7 @@ should be included in the results.
   This code is run before the distance from the search point to the result point 
 has been calculated.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`post_condition`**\
 Reference to additional user-supplied code to determine whether each point 
@@ -67,14 +67,14 @@ has been calculated.
 is used.  To remove this default function either specify a new one or set 
 `post_condition` to "`NONE`".
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`user_data`**\
 Arbitrary user-supplied data that is passed to the condition functions.
 
   This can be used to allow the function access to additional data structures.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 **Return value**
 
@@ -86,4 +86,4 @@ In scalar context the return value is a reference to the aforementioned list or
 
 For each point in the results the distance in meters from it to the search point 
 will be stored in the `search_result_distance` entry in the result point's 
-hash.  It can be retreived using e.g. `$meters = $$point{search_result_distance};`
+hash.  It can be retrieved using e.g. `$meters = $$point{search_result_distance};`
