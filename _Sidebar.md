@@ -10,7 +10,8 @@
     [Search](Search(...))\
     [SearchByBounds](SearchByBounds(...))\
     [Closest](Closest(...))\
-    [Farthest](Farthest(...))
+    [Farthest](Farthest(...))\
+    [[Condition functions]]
   * **Distance and measurement**\
     [Distance](Distance(...))\
     [DistanceFrom](DistanceFrom(...))\
