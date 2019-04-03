@@ -10,9 +10,9 @@ given point, and [`Farthest(…)`](Farthest(...)) to get the farthest points fro
 point.
 
 Additional methods are provided to compute distances between arbitrary points 
-( [`Distance(…)`](Distance(...)), [`DistanceFrom(…)`](DistanceFrom(...)), and [`DistanceTo(…)`](DistanceTo(...)) )
+([`Distance(…)`](Distance(...)), [`DistanceFrom(…)`](DistanceFrom(...)), and [`DistanceTo(…)`](DistanceTo(...)))
 and to get the size in meters of one degree or the size in degrees of one meter
-at a given point ( [`OneDegreeInMeters(…)`](OneDegreeInMeters(...)) and [`OneMeterInDegrees(…)`](OneMeterInDegrees(...)), 
+at a given point ([`OneDegreeInMeters(…)`](OneDegreeInMeters(...)) and [`OneMeterInDegrees(…)`](OneMeterInDegrees(...)), 
 respectively).
 
 While by default computations are done for the Earth, other bodies can be used 
