@@ -55,9 +55,10 @@ Here are some guidelines for best results:
     index contains a single point per tile and search points lie close to potential 
     result points.
 
-    To help tune the `levels` value, the [`GetConfiguration( )`](GetConfiguration(%20)) method can 
-    be used to find out the physical size of the most detailed level along with 
-    statistics on the number of points per index tile.
+    To help tune the `levels` value, the [`GetConfiguration( )`](GetConfiguration(%20)) 
+    method can be used to find out the physical size of the most detailed level along with 
+    statistics on the number of points per index tile.  A script showing the use of this 
+    method can be found in [`examples/show_configuration.pl`](https://github.com/Alex-Kent/Geo-Index/blob/master/examples/show_configuration.pl)
 
 - **Use the `quick_results` option when possible.**
 
