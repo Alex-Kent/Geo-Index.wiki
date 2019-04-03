@@ -25,7 +25,7 @@ Optional list of points to populate the initial index
 
 Each point in the list is either a reference to a hash containing at a minimum 
 a `lat` and a `lon` value (both in degrees) or a reference to an array 
-giving the point.  See the [POINTS](Points) section for details.
+giving the point.  See the **[[Points]]** section for details.
 
 **The `options` hash**
 
