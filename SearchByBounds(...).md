@@ -6,7 +6,9 @@ Search index for points within a given bounding box
 
 The points returned are those that lie between the specified latitudes and 
 longitudes.  The four corners form a rectangle only when using certain map 
-projections such as equirectangular or mercator (including pseudo-mercator 
+projections such as [equirectangular](https://en.wikipedia.org/wiki/Equirectangular_projection) 
+or [mercator](https://en.wikipedia.org/wiki/Mercator_projection) (including 
+[pseudo-mercator](https://en.wikipedia.org/wiki/Web_Mercator_projection) 
 a.k.a. web mercator as used by slippy maps).  If you are using a projection 
 that does not have horizontal lines of latitude and vertical lines of longitude 
 and you want the results to lie within and/or fill a rectangle on your map then 
@@ -51,14 +53,14 @@ condition function is a reference to the bounding box in list form (as described
 above for `@bounds`).  Lastly, since "distance from search point" makes no 
 sense in the context of a bounding box, none is provided to the function.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`user_data`**\
 Arbitrary user-supplied data that is passed to the condition function.
 
   This can be used to allow the function access to additional data structures.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`quick_results`**\
 Return the raw preliminary results.  (no result filtering is done)
@@ -78,7 +80,7 @@ bounds will likely be returned as well.
   When iterating over the arrays be sure to check whether a list element is `undef` 
 before trying to deference it.
 
-  An example of returned quick results (in scalar context); POINTs are references 
+  An example of returned quick results (in scalar context); **[POINTs](Points)** are references 
 to different points:
 
   `[ [ POINT, POINT, POINT ], [ POINT, POINT ], undef, [ POINT, POINT ] ]`
@@ -86,8 +88,8 @@ to different points:
   To be clear, when this option is active rough bounds limiting is done but there 
 is no filtering done and no bound checks are actually performed.
       
-   See the [PERFORMANCE](Performance) section for a discussion of this option and when 
-to useÂ it.
+   See the **[[Performance]]** section for a discussion of this option and when 
+to use it.
 
 * **`tile_adjust`**\
 Manual adjustment for tile size (signed integer, default is `0`)
@@ -101,7 +103,7 @@ result in fewer points that need to be checked or returned it will also lead to
 a larger number of tiles that need to be processed.  This can slow things down
 under some circumstances.  Similarly using larger tiles results in more points
 spread over fewer tiles.   What adjustment (if any) will result in the highest 
-performance is highly dependant on both the search radius and on the number and 
+performance is highly dependent on both the search radius and on the number and 
 distribution of the indexed points.  If you adjust this value be sure to 
 benchmark your application using a real dataset and the parameters (both typical 
 and worst-case) that you expect to use.
