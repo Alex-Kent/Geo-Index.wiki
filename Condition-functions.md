@@ -1,4 +1,4 @@
-The [Search(…)](Search(...)), [SearchByBounds(…)](SearchByBounds(...)), [Closest(…)](Closest(...)), and [Farthest(…)](Farthest(...)) allow a user-supplied condition function to filter potential results.
+The [Search(…)](Search(...)), [SearchByBounds(…)](SearchByBounds(...)), [Closest(…)](Closest(...)), and [Farthest(…)](Farthest(...)) methods allow a user-supplied condition function to filter potential results.
 
 If present, these condition functions are called for each potential search result. They should be idempotent* and could potentially be called multiple times for a given point. The code should return **TRUE** (e.g. `1`) if a potential point should be included in the results or **FALSE** (e.g. `0` or `undef`) if the point should be excluded.
 
