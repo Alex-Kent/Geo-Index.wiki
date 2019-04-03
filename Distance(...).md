@@ -15,7 +15,7 @@ Such errors typically start becoming significant at distances over 20 km.
 The points to measure the distance between
 
 These can be either hashes containing at a minimum a `lat` and a `lon` value 
-(both in degrees) or arrays giving each point.  See the [POINTS](Points) section 
+(both in degrees) or arrays giving each point.  See the **[[Points]]** section 
 for details.
 
 ---
