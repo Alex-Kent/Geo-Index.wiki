@@ -9,7 +9,7 @@ The point to search near
 
 This is either a reference to a hash containing at a minimum a `lat` and a 
 `lon` value (both in degrees) or a reference to an array giving the point.  
-See the [POINTS](Points) section for details.
+See the **[[Points]]** section for details.
 
 **`%options`**\
 The parameters for the search (all are optional):
@@ -33,7 +33,7 @@ Sort results by distance from search point before filtering and returning them.
 * **`max_results`**\
 Return at most this many results.
 
-  Unless sorting is also requested these are not guarenteed to be the closest 
+  Unless sorting is also requested these are not guaranteed to be the closest 
 results to the search point.
 
 * **`pre_condition`**\
@@ -43,7 +43,7 @@ should be included in the results.
   This code is run before the distance from the search point to the result point 
 has been calculated.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`post_condition`**\
 Reference to additional user-supplied code to determine whether each point 
@@ -52,14 +52,14 @@ should be included in the results.
   This code is run after the distance from the search point to the result point 
 has been calculated.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`user_data`**\
 Arbitrary user-supplied data that is passed to the condition functions.
 
   This can be used to allow the function access to additional data structures.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`quick_results`**\
 Return the raw preliminary results.  (no result filtering is done)
@@ -87,7 +87,7 @@ to different points:
   To be clear, when this option is active rough radius limiting is done but there 
 is no filtering done, no distances are computed, and no sorting is performed.
 
-  See the [PERFORMANCE](Performance) section for a discussion of this option and when to use it.
+  See the **[[Performance]]** section for a discussion of this option and when to use it.
 
 * **`tile_adjust`**\
 Manual adjustment for tile size (signed integer, default is `0`)
