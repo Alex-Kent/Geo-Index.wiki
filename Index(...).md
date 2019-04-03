@@ -12,7 +12,7 @@ indexed again.  If its position has not changed then no action will be taken.
 The point to add to the index
 
 This can be either a hash containing at a minimum a `lat` and a `lon` value 
-(both in degrees) or an array giving the point.  See the [POINTS](Points) section 
+(both in degrees) or an array giving the point.  See the **[[Points]]** section 
 for details.
 
 ---
