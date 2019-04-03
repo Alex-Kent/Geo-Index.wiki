@@ -102,10 +102,6 @@ above.
   the minor errors introduced from loss of precision are drowned out by the errors 
   inherent in the haversine function that is used for distance calculations.
   
-  Geo::Index uses [Inline::C](https://metacpan.org/pod/Inline::C) to compile code.
-  If your program is running on a server [read this page](Running-on-a-server) for 
-  server-specific notes.
-
-**Note: For v0.0.4 Geo::Index is moving to using XS for its C code.  As of that 
-version Inline::C will no longer be used.  Once the new version has been released 
-this documentation will be updated.**
+  > Prior to v0.0.4, Geo::Index used [Inline::C](https://metacpan.org/pod/Inline::C) 
+  > to compile code.  If you are running v0.0.3 or earlier and your program is running 
+  > on a server then [read this page](Running-on-a-server) for server-specific notes.
