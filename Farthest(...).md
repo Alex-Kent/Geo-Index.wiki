@@ -17,7 +17,7 @@ The point to search relative to
 
 This is either a reference to a hash containing at a minimum a `lat` and a 
 `lon` value (both in degrees) or a reference to an array giving the point.  
-See the [POINTS](Points) section for details.
+See the **[[Points]]** section for details.
 
 **`$number_of_points_desired`**\
 The number of points that should be returned.
@@ -52,7 +52,7 @@ should be included in the results.
   This code is run before the distance from the search point to the result point 
 has been calculated.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`post_condition`**\
 Reference to additional user-supplied code to determine whether each point 
@@ -65,7 +65,7 @@ has been calculated.
 used.  To remove this default function either specify a new one, set a value for 
 `user_data`, or set `post_condition` to "`NONE`".
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 * **`user_data`**\
 Arbitrary user-supplied data that is passed to the condition functions.
@@ -76,7 +76,7 @@ Arbitrary user-supplied data that is passed to the condition functions.
 provided by the caller then this is set to the actual (non-antipodal) search 
 point.
 
-  See [CONDITIONS](Condition%20functions) for syntax.
+  See **[[Condition functions]]** for syntax.
 
 **Return value**
 
@@ -90,7 +90,7 @@ For each point in the results the distance in meters from it to the search point
 will be stored in the `search_result_distance` entry in the result point's 
 hash.  In addition, the distance from a result point to the search point's 
 antipode will be stored in the `antipode_distance` entry.  These can be 
-retreived using e.g.:
+retrieved using e.g.:
 
     $meters_from_search_point  = $$point{search_result_distance};
     $meters_to_antipodal_point = $$point{antipode_distance};
