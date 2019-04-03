@@ -25,14 +25,14 @@ This document describes Geo::Index version 0.0.3
     
     use Geo::Index;
     
-    my @points = (
-                   { lat =>   1.0, lon =>   2.0 },
-                   { lat => -90.0, lon =>   0.0, name => 'South Pole' },
-                   { lat =>  30.0, lon => -20.0, ele => 123.4 }
-                 );
-    my $point = { lat=>10.0, lon=>20.0 };
+    @points = (
+                { lat =>   1.0, lon =>   2.0 },
+                { lat => -90.0, lon =>   0.0, name => 'South Pole' },
+                { lat =>  30.0, lon => -20.0, ele => 123.4 }
+              );
+    $point = { lat=>10.0, lon=>20.0 };
     
-    my $index = Geo::Index->new();
+    $index = Geo::Index->new();
     $index->IndexPoints( \@points );
     $index->Index( $point );
     $index->Index( [ 30, 40 ] );
@@ -40,28 +40,31 @@ This document describes Geo::Index version 0.0.3
     
     # Search index
     
-    my %search_options = ( sort_results => 1, radius=>5_000_000 );
-    my $results = $index->Search( [ -80, 20 ], \%search_options );
+    %search_options = ( sort_results => 1, radius=>5_000_000 );
+    $results = $index->Search( [ -80, 20 ], \%search_options );
     print "$$results[0]{name}\n";  # Prints 'South Pole'
     
     # Get all points in the southern hemisphere
-    my $results = $index->SearchByBounds( [ -180, -90, 180, 0 ] );
+    $results = $index->SearchByBounds( [ -180, -90, 180, 0 ] );
     print "$$results[0]{name}\n";  # Also prints 'South Pole'
     
-    my ($closest) = $index->Closest( [ -80, 20 ] );
+    ($closest) = $index->Closest( [ -80, 20 ] );
     print "$$closest{name}\n";     # Also prints 'South Pole'
     
-    my ($farthest) = $index->Farthest( [ 90, 0 ] );
+    ($closest) = $index->Closest( $points[1], { post_condition=>'NONE' } );
+    print "$$closest{name}\n";     # Also prints 'South Pole'
+    
+    ($farthest) = $index->Farthest( [ 90, 0 ] );
     print "$$farthest{name}\n";    # Also prints 'South Pole'
-  
+    
     
     # Compute distance in meters between two points (using haversine formula)
     
-    my $m = $index->Distance( { lat=>51.507222, lon=>-0.1275 }, [ -6.2, 106.816667 ] );
+    $m = $index->Distance( { lat=>51.507222, lon=>-0.1275 }, [ -6.2, 106.816667 ] );
     printf("London to Jakarta: %i km\n", $m / 1000);
     
     $index->DistanceFrom( [ 90, 0 ] );
-    my $m = $index->DistanceTo( $points[1] );
+    $m = $index->DistanceTo( $points[1] );
     printf("Pole to pole:      %i km\n", $m / 1000);
 
 Further sample code can be found in the [`examples/`](https://github.com/Alex-Kent/Geo-Index/tree/master/examples) directory.
