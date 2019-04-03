@@ -56,14 +56,6 @@ straight-forward.
 - In places the code can be repetitious or awkward in style.  This was done 
 because, especially in the inner loops, speed has been favoured over clarity.
 
-### Potential improvements
-
-- It might be worthwhile to make hash key names shorter.  A toy test using the 
-keys used for points showed about a 5% improvement when using single-character 
-keys (e.g. `d`) instead of long keys (e.g. `search_result_distance`).  Further 
-improvements might be seen by switching from hashes to lists for the stored 
-points.  Whether the loss in legibility is worth the improvement in speed is unclear.
-
 ### Reporting bugs
 
 Please submit any bugs or feature requests via this repository's [issue tracker](https://github.com/Alex-Kent/Geo-Index/issues), to `bug-geo-index at rt.cpan.org` 
