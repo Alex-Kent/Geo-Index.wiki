@@ -24,7 +24,6 @@
   * **Miscellaneous**\
     [Sweep](Sweep(...))\
     [Vacuum](Vacuum(...))
-* [[Use on a server]]
 * [[Performance]]
 * [[Theory of operation]]
 * [[Bugs and deficiencies]]
