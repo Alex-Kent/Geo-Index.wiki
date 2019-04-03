@@ -222,3 +222,8 @@ those found in the final search level).
 benchmarking showed plain Perl hashes to be by far the most efficient.  It is 
 possible, though in my opinion unlikely, that a faster data structure choice 
 exists that is suitable for use in this module.
+- It might be worthwhile to make hash key names shorter.  A toy test using the 
+keys used for points showed about a 5% improvement when using single-character 
+keys (e.g. `d`) instead of long keys (e.g. `search_result_distance`).  Further 
+improvements might be seen by switching from hashes to lists for the stored 
+points.  Whether the loss in legibility is worth the improvement in speed is unclear.
