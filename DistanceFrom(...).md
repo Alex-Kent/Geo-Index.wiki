@@ -12,5 +12,5 @@ initial point set with this method.
 The point to measure distances from
 
 This can be either a hash containing at a minimum a `lat` and a `lon` value 
-(both in degrees) or an array giving the point.  See the [POINTS](Points) section 
+(both in degrees) or an array giving the point.  See the **[[Points]]** section 
 for details.
