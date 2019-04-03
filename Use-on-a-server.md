@@ -1,3 +1,8 @@
+**Note: For v0.0.4 Geo::Index is moving to using XS for its C code.  As of that 
+version Inline::C will no longer be used and the commentary on this page will 
+no longer apply.  Once the new version has been released this page will be 
+removed.**
+
 Geo::Index uses compiled C code to accelerate certain functions.  The C code is
 compiled using [Inline::C](https://metacpan.org/pod/Inline::C) with the compiled 
 files, by default, written to a subdirectory of the calling script's working 
