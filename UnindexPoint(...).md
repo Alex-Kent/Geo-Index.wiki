@@ -1,4 +1,4 @@
-`$index->UnindexPoint( \%point );`\
+`$index->Unindex( \%point );`\
 Remove specified point from index
 
 This method will remove the point from the index but will not destroy the 
