@@ -28,7 +28,7 @@
         - Block concurrent calls to the [`Index(…)`](Index(...)) and [`DeletePointIndex(…)`](DeletePointIndex(...))methods
         - Block calls to the [`Index(…)`](Index(...)) and [`DeletePointIndex(…)`](DeletePointIndex(...)) methods while searches are running
         - Block calls to [`Search(…)`](Search(...)) _et al._ when the [`Index(…)`](Index(...)) or [`DeletePointIndex(…)`](DeletePointIndex(...)) methods are active
-        - Likewise, calls to [`Sweep(…)`](Sweep(...)) and [`Vacuum(…)`](Vacuum(...)) show block (and block on) everything.
+        - Likewise, calls to [`Sweep(…)`](Sweep(...)) and [`Vacuum(…)`](Vacuum(...)) should block (and block on) everything.
 
 - Including the same point in multiple indices or searches at the same time could 
 lead to interesting results.
