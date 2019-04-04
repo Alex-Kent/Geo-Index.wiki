@@ -4,7 +4,7 @@
     - The `SetUpDistance(…)` function stores the first point's position in global variables.
 
         To fix this, [`DistanceFrom*(…)`](DistanceFrom(...)) and [`DistanceTo(…)`](DistanceTo(...)) 
-        would need to be removed plus `SetUpDistance(…)` and `HaversineDistance*(…)`  
+        would need to be removed plus `SetUpDistance(…)` and `HaversineDistance*(…)` 
         would need to be combined into a single 4-argument `HaversineDistance*(…)` function.   
         Calling code would need to be modified as appropriate.  In terms of performance, the  
         overall cost of doing this is likely quite low.
