@@ -5,7 +5,7 @@
     [new](new(...))\
     [Index](Index(...))\
     [IndexPoints](IndexPoints(...))\
-    [UnindexPoint](UnindexPoint(...))
+    [Unindex](Unindex(...))
   * **Searching**\
     [Search](Search(...))\
     [SearchByBounds](SearchByBounds(...))\
