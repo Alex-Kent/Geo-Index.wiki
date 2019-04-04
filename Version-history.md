@@ -1,3 +1,11 @@
+* 0.0.5   2019-04-04\
+Added methods, enhancements
+
+  * **PointCount( )**: New method
+  * **AllPoints( )**: New method
+  * **Sweep(…)**: Added `extra_keys` option
+  * **Vacuum(…)**: Added `extra_keys` option
+
 * 0.0.4   2019-04-03\
 Switched from Inline::C to XS for low-level C functions, minor restructuring
 
@@ -5,15 +13,15 @@ Switched from Inline::C to XS for low-level C functions, minor restructuring
     Low-level C code is now in Index.xs.\
     All references to Inline::C have been removed.
 
-   * Deprecated **DeletePointIndex(...)**  and replaced it with **Unindex(...)**
+   * Deprecated **DeletePointIndex(…)**  and replaced it with **Unindex(…)**
 
 * 0.0.3 (2019-04-01)\
-  Added Vacuum(...), Sweep(...), and tests plus bug fixes and minor enhancements
-  * **Sweep(...)**: New method
-  * **Vacuum(...)**: New method
+  Added Vacuum(…), Sweep(…), and tests plus bug fixes and minor enhancements
+  * **Sweep(…)**: New method
+  * **Vacuum(…)**: New method
   * Added tests
-  * **SearchByBounds(...)**: Bug fixes
-  * **new(...)**: Added quiet option
+  * **SearchByBounds(…)**: Bug fixes
+  * **new(…)**: Added `quiet` option
 
 * 0.0.2 (2019-03-31)\
   Bug fixes and minor enhancements
