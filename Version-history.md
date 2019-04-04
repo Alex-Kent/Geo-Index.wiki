@@ -1,5 +1,11 @@
 * 0.0.4   2019-04-03\
-Switched from Inline::C to XS for low-level C functions
+Switched from Inline::C to XS for low-level C functions, minor restructuring
+
+  * Switched to XS for C code:\
+    Low-level C code is now in Index.xs.\
+    All references to Inline::C have been removed
+
+   * Deprecated **DeletePointIndex(...)**  and replaced it with **UnindexPoint(...)**
 
 * 0.0.3 (2019-04-01)\
   Added Vacuum(...), Sweep(...), and tests plus bug fixes and minor enhancements
