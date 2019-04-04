@@ -18,7 +18,7 @@ respectively).
 While by default computations are done for the Earth, other bodies can be used 
 by supplying appropriates radii and circumferences to [`new(…)`](new(...)).
 
-This documentation describes Geo::Index version 0.0.4
+This documentation describes Geo::Index version 0.0.5
 
 ## Synopsis
     # Create and populate a geographic index
