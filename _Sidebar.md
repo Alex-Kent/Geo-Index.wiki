@@ -23,7 +23,9 @@
     [GetStatistics](GetStatistics(%20))
   * **Miscellaneous**\
     [Sweep](Sweep(...))\
-    [Vacuum](Vacuum(...))
+    [Vacuum](Vacuum(...))\
+    [PointCount](PointCount(%20))\
+    [AllPoints](AllPoints(%20))
 * [[Performance]]
 * [[Theory of operation]]
 * [[Bugs and deficiencies]]
