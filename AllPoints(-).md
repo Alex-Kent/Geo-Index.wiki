@@ -11,3 +11,7 @@ index or an empty array if there are no points in the index.
 
 In scalar context the return value is a reference to the aforementioned list 
 or a reference to an empty list if there are no points in the index.
+
+---
+
+Added in 0.0.5
