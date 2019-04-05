@@ -34,7 +34,7 @@ hash, once for each level.  This is done as follows:
 - The point's latitude and longitude are converted to integers.  This is done 
 using a simple linear mapping.  In pseudo-code, the equations used are:
 
-        max_size = 2**(levels - 1)
+        max_size = 2**levels
         
         integer_latitude  = floor( ( latitude + 90.0 )  * max_size / 180.0 )
         integer_latitude  = max_size - 1 if (integer_latitude == max_size)
