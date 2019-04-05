@@ -1,4 +1,13 @@
-* 0.0.5   2019-04-04\
+* 0.0.6   (2019-04-05)\
+Bug fixes, additional tests
+
+  * **GetIntLatLon(…)**: Fixed off-by-one error at the north pole\
+    This affected **Index(…)** and **Search(…)**.
+  * **GetIntLat(…)**: Fixed off-by-one error at the north pole
+  * More thorough tests
+  * Improved documentation
+
+* 0.0.5   (2019-04-04)\
 Added methods, enhancements
 
   * **PointCount( )**: New method
@@ -6,13 +15,12 @@ Added methods, enhancements
   * **Sweep(…)**: Added `extra_keys` option
   * **Vacuum(…)**: Added `extra_keys` option
 
-* 0.0.4   2019-04-03\
+* 0.0.4   (2019-04-03)\
 Switched from Inline::C to XS for low-level C functions, minor restructuring
 
   * Switched to XS for C code:\
     Low-level C code is now in `Index.xs`.\
     All references to Inline::C have been removed.
-
    * Deprecated **DeletePointIndex(…)**  and replaced it with **Unindex(…)**
 
 * 0.0.3 (2019-04-01)\
