@@ -5,8 +5,9 @@ containing a list of the points that lie within it.  The lowest level of the
 index covers the entire globe.  Each higher index level contains twice as many 
 tiles in each direction.  At each zoom level points are linearly mapped to 
 grid tiles based on their latitudes and longitudes using an [equirectangular 
-projection](https://en.wikipedia.org/wiki/Equirectangular_projection).  This is fairly analogous to how typical web slippy maps are 
-organized (though they use a [pseudo-mercator projection](https://en.wikipedia.org/wiki/Web_Mercator_projection)).
+projection](https://en.wikipedia.org/wiki/Equirectangular_projection).  This 
+is fairly analogous to how typical web slippy maps are organized (though they 
+use a [pseudo-mercator projection](https://en.wikipedia.org/wiki/Web_Mercator_projection)).
 
 As one approaches the poles the tiles become increasingly distorted with the 
 area (in square meters) covered by each tile becoming progressively smaller.
@@ -20,11 +21,10 @@ lie within a given tile.  The various search methods are designed to efficiently
 pull points from this index and filter them in various ways.  The format used 
 for the keys is described in the **Tile naming** section below.
 
-Additional datastructures (e.g. the list of all points in the index) are also 
-present but knowing their details is not needed to understand how the index 
-functions.  In the descriptions below, some minor (but often critical) details 
-have been omitted and some simplifications have been made; these details (mainly 
-edge cases) are discussed in the code comments.
+Additional datastructures are also present but knowing their details is not needed 
+to understand how the index functions.  In the descriptions below, some minor 
+(but often critical) details have been omitted and some simplifications have been 
+made; these details (mainly edge cases) are discussed in the code comments.
 
 ## Populating the index
 
