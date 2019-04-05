@@ -201,6 +201,10 @@ each point's latitude and longitude at the time it was indexed.
 * **`$self->{levels}`** - Number of levels in the index (excluding the 
 global level)
 
+* **`$self->{max_level}`** - The highest-resolution level number (i.e. `levels` - 1)
+
+* **`$self->{max_size}`** - Number of grid tiles in each direction at most detailed level of index
+
 * **`$self->{planetary_radius}`** - The planetary radius used by the index 
 (in meters)
 
