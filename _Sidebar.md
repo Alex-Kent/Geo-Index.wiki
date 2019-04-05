@@ -11,6 +11,7 @@
     [SearchByBounds](SearchByBounds(...))\
     [Closest](Closest(...))\
     [Farthest](Farthest(...))\
+    [AllPoints](AllPoints(%20))\
     [[Condition functions]]
   * **Distance and measurement**\
     [Distance](Distance(...))\
@@ -24,8 +25,7 @@
   * **Miscellaneous**\
     [Sweep](Sweep(...))\
     [Vacuum](Vacuum(...))\
-    [PointCount](PointCount(%20))\
-    [AllPoints](AllPoints(%20))
+    [PointCount](PointCount(%20))
 * [[Performance]]
 * [[Theory of operation]]
 * [[Bugs and deficiencies]]
