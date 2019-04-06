@@ -19,3 +19,7 @@ index and contains the following entries:
 * **`max_tile_points`** - Maximum number of points in a non-empty tile
 
 * **`avg_tile_points`** - Average number of points in a non-empty tile
+
+---
+
+See also [`GetConfiguration(…)`](GetConfiguration(...)) and [`examples/show_configuration.pl`](https://github.com/Alex-Kent/Geo-Index/blob/master/examples/show_configuration.pl)
