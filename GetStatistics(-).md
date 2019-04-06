@@ -22,4 +22,4 @@ index and contains the following entries:
 
 ---
 
-See also [`GetConfiguration(…)`](GetConfiguration(...)) and [`examples/show_configuration.pl`](https://github.com/Alex-Kent/Geo-Index/blob/master/examples/show_configuration.pl)
+See also [`GetConfiguration( )`](GetConfiguration(%20)) and [`examples/show_configuration.pl`](https://github.com/Alex-Kent/Geo-Index/blob/master/examples/show_configuration.pl)
