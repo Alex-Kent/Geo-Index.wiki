@@ -38,3 +38,7 @@ Value is a reference to a list of supported code types (as given above).
 * **`size`** - Number of points currently indexed
 
 * **`tile_meters`** - Size in meters (at the equator) of each tile at the most-detailed level of index
+
+---
+
+See also [`GetStatistics( )`](GetStatistics(%20)) and [`examples/show_configuration.pl`](https://github.com/Alex-Kent/Geo-Index/blob/master/examples/show_configuration.pl)
