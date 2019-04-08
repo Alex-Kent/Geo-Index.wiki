@@ -26,6 +26,7 @@
     [Sweep](Sweep(...))\
     [Vacuum](Vacuum(...))\
     [PointCount](PointCount(%20))
+* [[Alternate method names]]
 * [[Performance]]
 * [[Theory of operation]]
 * [[Bugs and deficiencies]]
