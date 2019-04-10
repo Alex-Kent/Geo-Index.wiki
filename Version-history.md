@@ -1,3 +1,14 @@
+* 0.0.8   (2019-04-10)\
+Corrected POD links, CPAN release
+
+  * Corrected POD links to use spaces instead of underscores
+  * Uploaded to CPAN
+
+* 0.0.7   (2019-04-08)\
+Methods can now be called using snake case
+
+  * Added method aliases so that CamelCase methods can also be called using snake_case.
+
 * 0.0.6   (2019-04-05)\
 Bug fixes, additional tests
 
