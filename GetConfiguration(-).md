@@ -13,7 +13,7 @@ The return value is a hash with the following entries:
 
   '`packed`' for 64-bit numeric keys packed into an 8-byte string
 
-* **`supported_code_types`** - The types of keys that can be used\
+* **`supported_key_types`** - The types of keys that can be used\
 Value is a reference to a list of supported key types (as given above).
 
 * **`code_type`** - The type of back-end code in use:
